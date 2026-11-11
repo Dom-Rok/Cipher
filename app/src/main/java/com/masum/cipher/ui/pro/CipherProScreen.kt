@@ -595,6 +595,46 @@ fun CipherProScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(EmeraldIncome.copy(alpha = 0.12f))
+                        .border(1.dp, EmeraldIncome.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = LucideIcons.ShieldCheck,
+                            contentDescription = null,
+                            tint = EmeraldIncome,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column {
+                            Text(
+                                text = "Offline Mode",
+                                style = Typography.labelSmall.copy(
+                                    fontFamily = Lato,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.sp
+                                ),
+                                color = EmeraldIncome
+                            )
+                            Text(
+                                text = "Full Lifetime Pro access granted in offline mode.",
+                                style = Typography.bodySmall.copy(
+                                    fontFamily = Lato,
+                                    fontSize = 10.sp
+                                ),
+                                color = textSecondary
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier
@@ -815,21 +855,16 @@ fun CipherProScreen(
                                 }
 
                                 Button(
-                                    onClick = {
-                                        view.performVibrate(isHapticsEnabled, isLongPress = true)
-                                        try {
-                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(plan.checkoutUrl))
-                                            context.startActivity(intent)
-                                        } catch (_: Exception) {}
-                                    },
+                                    onClick = {},
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(48.dp),
                                     shape = CircleShape,
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = ctaButtonBg,
+                                        containerColor = ctaButtonBg.copy(alpha = 0.5f),
                                         contentColor = ctaButtonText
-                                    )
+                                    ),
+                                    enabled = false
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -843,20 +878,13 @@ fun CipherProScreen(
                                         )
                                         Spacer(modifier = Modifier.width(7.dp))
                                         Text(
-                                            text = "Get ${plan.title} — ${plan.mainPrice}",
+                                            text = "Offline Mode",
                                             style = Typography.titleMedium.copy(
                                                 fontFamily = Lato,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 14.sp
                                             ),
                                             color = ctaButtonText
-                                        )
-                                        Spacer(modifier = Modifier.width(5.dp))
-                                        Icon(
-                                            imageVector = LucideIcons.ExternalLink,
-                                            contentDescription = null,
-                                            tint = ctaButtonText.copy(alpha = 0.75f),
-                                            modifier = Modifier.size(13.dp)
                                         )
                                     }
                                 }
@@ -1204,21 +1232,16 @@ fun CipherProScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     TextButton(
-                        onClick = {
-                            try {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://customer.dodopayments.com"))
-                                context.startActivity(intent)
-                            } catch (_: Exception) {}
-                        }
+                        onClick = {},
+                        enabled = false
                     ) {
                         Text(
-                            text = "${stringResource(R.string.pro_cant_find_key)} ${stringResource(R.string.pro_customer_portal_link)}",
+                            text = "Offline Mode: No internet access available",
                             style = Typography.labelSmall.copy(
                                 fontFamily = Lato,
-                                fontWeight = FontWeight.SemiBold,
-                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+                                fontWeight = FontWeight.SemiBold
                             ),
-                            color = textSecondary
+                            color = textSecondary.copy(alpha = 0.5f)
                         )
                     }
                 }

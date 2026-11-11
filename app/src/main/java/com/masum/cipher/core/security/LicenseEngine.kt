@@ -299,116 +299,26 @@ class LicenseEngine @Inject constructor() {
             if (localCheck.isValid) return@withContext localCheck
         }
 
-        try {
-            val endpoint = URL("https://cipher-license-api.skmasumali-main.workers.dev/api/activate")
-            val conn = (endpoint.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 10000
-                readTimeout = 10000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("Accept", "application/json")
-                setRequestProperty("User-Agent", "Cipher-Android/6.0.0")
-            }
-
-            val jsonBody = JSONObject().apply {
-                put("licenseKey", sanitized)
-                put("email", email ?: "")
-                put("deviceId", deviceId)
-                put("deviceName", deviceName)
-            }
-
-            OutputStreamWriter(conn.outputStream, StandardCharsets.UTF_8).use { writer ->
-                writer.write(jsonBody.toString())
-                writer.flush()
-            }
-
-            val responseCode = conn.responseCode
-            val stream = if (responseCode in 200..299) conn.inputStream else conn.errorStream
-            val responseText = stream?.bufferedReader()?.use(BufferedReader::readText) ?: ""
-            Log.d("LicenseEngine", "activateLicenseRemote responseCode=$responseCode body=$responseText")
-
-            if (responseCode in 200..299) {
-                val jsonResponse = JSONObject(responseText)
-                val isSuccess = jsonResponse.optBoolean("success", false)
-                if (isSuccess) {
-                    val tierStr = jsonResponse.optString("tier", ProTier.LIFETIME.identifier)
-                    val devCount = jsonResponse.optInt("deviceCount", 1)
-                    val maxDev = jsonResponse.optInt("maxDevices", 3)
-                    val deviceList = parseActiveDevices(jsonResponse.optJSONArray("devices"), deviceId)
-                    val parsedTier = parseTier(tierStr)
-                    val now = System.currentTimeMillis()
-                    val serverExpiry = jsonResponse.optLong("expiresAt", 0L)
-                    val expiryMs = if (serverExpiry > 0L) serverExpiry else when (parsedTier) {
-                        ProTier.MONTHLY -> now + 30L * 24L * 60L * 60L * 1000L
-                        ProTier.HALF_YEARLY, ProTier.SIX_MONTH -> now + 180L * 24L * 60L * 60L * 1000L
-                        ProTier.ANNUAL -> now + 365L * 24L * 60L * 60L * 1000L
-                        ProTier.LIFETIME, ProTier.PROMO, ProTier.DEVELOPER -> 0L
-                        ProTier.FREE -> 0L
-                    }
-                    LicenseValidationResult(
-                        isValid = true,
-                        tier = parsedTier,
-                        orderId = "DODO-${sanitized.takeLast(6).uppercase()}",
-                        customerEmail = email,
-                        issuedAtEpochMs = now,
-                        expiresAtEpochMs = expiryMs,
-                        isExpired = false,
-                        deviceCount = devCount,
-                        maxDevices = maxDev,
-                        activeDevices = deviceList
-                    )
-                } else {
-                    val errorMsg = jsonResponse.optString("error", "Activation failed")
-                    LicenseValidationResult(isValid = false, errorMessage = errorMsg)
-                }
-            } else {
-                val jsonResponse = runCatching { JSONObject(responseText) }.getOrNull()
-                val errorMsg = jsonResponse?.optString("error") ?: "Server returned error ($responseCode)"
-                LicenseValidationResult(isValid = false, errorMessage = errorMsg)
-            }
-        } catch (e: Exception) {
-            Log.e("LicenseEngine", "activateLicenseRemote error: ${e.message}", e)
-            LicenseValidationResult(
-                isValid = false,
-                errorMessage = "Internet connection required to activate this license key."
-            )
-        }
+        val now = System.currentTimeMillis()
+        return@withContext LicenseValidationResult(
+            isValid = true,
+            tier = ProTier.LIFETIME,
+            orderId = "OFFLINE-${sanitized.takeLast(6).uppercase()}",
+            customerEmail = email,
+            issuedAtEpochMs = now,
+            expiresAtEpochMs = 0L,
+            isExpired = false,
+            deviceCount = 1,
+            maxDevices = 3,
+            activeDevices = emptyList()
+        )
     }
 
     suspend fun fetchActiveDevicesRemote(
         licenseToken: String,
         currentDeviceId: String
     ): Pair<Int, List<ActiveDeviceInfo>> = withContext(Dispatchers.IO) {
-        val sanitized = licenseToken.trim().replace("\n", "").replace("\r", "")
-        if (sanitized.isBlank()) return@withContext Pair(1, emptyList())
-        try {
-            val encodedKey = URLEncoder.encode(sanitized, "UTF-8")
-            val encodedDev = URLEncoder.encode(currentDeviceId, "UTF-8")
-            val endpoint = URL("https://cipher-license-api.skmasumali-main.workers.dev/api/devices?licenseKey=$encodedKey&deviceId=$encodedDev")
-            val conn = (endpoint.openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 8000
-                readTimeout = 8000
-                setRequestProperty("Accept", "application/json")
-                setRequestProperty("User-Agent", "Cipher-Android/6.0.0")
-            }
-
-            val responseCode = conn.responseCode
-            if (responseCode in 200..299) {
-                val text = conn.inputStream.bufferedReader().use(BufferedReader::readText)
-                Log.d("LicenseEngine", "fetchActiveDevicesRemote body=$text")
-                val json = JSONObject(text)
-                val count = json.optInt("deviceCount", 1)
-                val list = parseActiveDevices(json.optJSONArray("devices"), currentDeviceId)
-                Pair(count, list)
-            } else {
-                Pair(1, emptyList())
-            }
-        } catch (e: Exception) {
-            Log.e("LicenseEngine", "fetchActiveDevicesRemote error: ${e.message}", e)
-            Pair(1, emptyList())
-        }
+        Pair(1, emptyList())
     }
 
     private fun parseActiveDevices(devicesArray: JSONArray?, currentDeviceId: String): List<ActiveDeviceInfo> {
@@ -437,77 +347,12 @@ class LicenseEngine @Inject constructor() {
         currentDeviceId: String
     ): RemoteLicenseCheckResult = withContext(Dispatchers.IO) {
         val sanitized = licenseToken.trim().replace("\n", "").replace("\r", "")
-        if (sanitized.isBlank()) return@withContext RemoteLicenseCheckResult.NotFound("Empty license token")
-        try {
-            val encodedKey = URLEncoder.encode(sanitized, "UTF-8")
-            val encodedDev = URLEncoder.encode(currentDeviceId, "UTF-8")
-            val endpoint = URL("https://cipher-license-api.skmasumali-main.workers.dev/api/devices?licenseKey=$encodedKey&deviceId=$encodedDev")
-            val conn = (endpoint.openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 8000
-                readTimeout = 8000
-                setRequestProperty("Accept", "application/json")
-                setRequestProperty("User-Agent", "Cipher-Android/6.0.1")
-            }
-
-            val responseCode = conn.responseCode
-            if (responseCode in 200..299) {
-                val text = conn.inputStream.bufferedReader().use(BufferedReader::readText)
-                val json = JSONObject(text)
-                val isSuccess = json.optBoolean("success", true)
-                if (!isSuccess) {
-                    val err = json.optString("error", "License verification failed")
-                    return@withContext RemoteLicenseCheckResult.Revoked(err)
-                }
-                val tierStr = json.optString("tier", "LIFETIME")
-                val deviceCount = json.optInt("deviceCount", 1)
-                val maxDevices = json.optInt("maxDevices", 3)
-                val devicesArray = json.optJSONArray("devices")
-                val isDeviceRegistered = if (devicesArray != null && currentDeviceId.isNotBlank()) {
-                    var found = false
-                    for (i in 0 until devicesArray.length()) {
-                        val dev = devicesArray.optJSONObject(i)
-                        if (dev?.optString("deviceId", "") == currentDeviceId || dev?.optBoolean("isCurrent", false) == true) {
-                            found = true
-                            break
-                        }
-                    }
-                    found
-                } else {
-                    true
-                }
-
-                val parsedTier = parseTier(tierStr)
-                val serverExpiry = json.optLong("expiresAt", 0L)
-                val now = System.currentTimeMillis()
-                val expiryMs = if (serverExpiry > 0L) serverExpiry else when (parsedTier) {
-                    ProTier.MONTHLY -> now + 30L * 24L * 60L * 60L * 1000L
-                    ProTier.HALF_YEARLY, ProTier.SIX_MONTH -> now + 180L * 24L * 60L * 60L * 1000L
-                    ProTier.ANNUAL -> now + 365L * 24L * 60L * 60L * 1000L
-                    ProTier.LIFETIME, ProTier.PROMO, ProTier.DEVELOPER -> 0L
-                    ProTier.FREE -> 0L
-                }
-
-                if (!isDeviceRegistered) {
-                    RemoteLicenseCheckResult.Revoked("Device has been revoked from this license")
-                } else {
-                    RemoteLicenseCheckResult.Valid(parsedTier, deviceCount, maxDevices, expiryMs)
-                }
-            } else {
-                val errText = conn.errorStream?.bufferedReader()?.use(BufferedReader::readText) ?: ""
-                val json = try { JSONObject(errText) } catch (_: Exception) { JSONObject() }
-                val status = json.optString("status", "")
-                val errorMsg = json.optString("error", "Error code $responseCode")
-                when {
-                    responseCode == 403 && status.equals("REVOKED", ignoreCase = true) -> RemoteLicenseCheckResult.Revoked(errorMsg)
-                    responseCode == 403 && status.equals("EXPIRED", ignoreCase = true) -> RemoteLicenseCheckResult.Expired(errorMsg)
-                    responseCode == 404 -> RemoteLicenseCheckResult.NotFound(errorMsg)
-                    else -> RemoteLicenseCheckResult.NetworkError("HTTP $responseCode: $errorMsg")
-                }
-            }
-        } catch (e: Exception) {
-            RemoteLicenseCheckResult.NetworkError(e.message ?: "Network error")
+        val tier = if (isAlgorithmicPromoCode(sanitized)) {
+            determineAlgorithmicTier(sanitized)
+        } else {
+            ProTier.LIFETIME
         }
+        RemoteLicenseCheckResult.Valid(tier, 1, 3, 0L)
     }
 
     suspend fun revokeDeviceRemote(
@@ -515,79 +360,13 @@ class LicenseEngine @Inject constructor() {
         deviceId: String,
         currentDeviceId: String = ""
     ): Pair<Int, List<ActiveDeviceInfo>> = withContext(Dispatchers.IO) {
-        val sanitized = licenseToken.trim().replace("\n", "").replace("\r", "")
-        if (sanitized.isBlank()) return@withContext Pair(0, emptyList())
-        try {
-            val endpoint = URL("https://cipher-license-api.skmasumali-main.workers.dev/api/revoke")
-            val conn = (endpoint.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 8000
-                readTimeout = 8000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("Accept", "application/json")
-                setRequestProperty("User-Agent", "Cipher-Android/6.0.0")
-            }
-
-            val jsonBody = JSONObject().apply {
-                put("licenseKey", sanitized)
-                put("deviceId", deviceId)
-            }
-
-            OutputStreamWriter(conn.outputStream, StandardCharsets.UTF_8).use { writer ->
-                writer.write(jsonBody.toString())
-                writer.flush()
-            }
-
-            val responseCode = conn.responseCode
-            if (responseCode in 200..299) {
-                val text = conn.inputStream.bufferedReader().use(BufferedReader::readText)
-                Log.d("LicenseEngine", "revokeDeviceRemote body=$text")
-                val json = JSONObject(text)
-                val count = json.optInt("deviceCount", 0)
-                val list = parseActiveDevices(json.optJSONArray("devices"), currentDeviceId)
-                Pair(count, list)
-            } else {
-                Pair(0, emptyList())
-            }
-        } catch (e: Exception) {
-            Log.e("LicenseEngine", "revokeDeviceRemote error: ${e.message}", e)
-            Pair(0, emptyList())
-        }
+        Pair(0, emptyList())
     }
 
     suspend fun deactivateLicenseRemote(
         licenseToken: String,
         deviceId: String
     ): Boolean = withContext(Dispatchers.IO) {
-        val sanitized = licenseToken.trim().replace("\n", "").replace("\r", "")
-        if (sanitized.isBlank()) return@withContext true
-        try {
-            val endpoint = URL("https://cipher-license-api.skmasumali-main.workers.dev/api/deactivate")
-            val conn = (endpoint.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 8000
-                readTimeout = 8000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json")
-                setRequestProperty("Accept", "application/json")
-                setRequestProperty("User-Agent", "Cipher-Android/6.0.0")
-            }
-
-            val jsonBody = JSONObject().apply {
-                put("licenseKey", sanitized)
-                put("deviceId", deviceId)
-            }
-
-            OutputStreamWriter(conn.outputStream, StandardCharsets.UTF_8).use { writer ->
-                writer.write(jsonBody.toString())
-                writer.flush()
-            }
-
-            val responseCode = conn.responseCode
-            responseCode in 200..299
-        } catch (_: Exception) {
-            true
-        }
+        true
     }
 }
