@@ -161,6 +161,27 @@ class SavingsTransferNotificationTest {
     }
 
     @Test
+    fun `incoming payment from another person is income on the main account, not a transfer`() = runBlocking {
+        // The user's real setup: card …3677 and account …3001 on the main account
+        accounts.replaceAll { if (it.id == current.id) it.copy(accountNumberLast4 = "3677, 3001") else it }
+
+        postNotification(
+            "Wallet",
+            "Pripísanie sumy: 1 179,99 EUR",
+            "Na účet SK*5600*18841*001 bola pripísaná suma 1 179,99 EUR, SK7575000000000413064563 LUBOMIR ZOLCAK-ZOLIK, " +
+                "DISPO: 1 289,73 EUR (1 289,73 EUR), dňa: 15.10.2026 09:34:27",
+            timestamp = 1_000_000L
+        )
+
+        val moneyIn = saved.single()
+        assertEquals(1179.99, moneyIn.amount, 0.001)
+        assertTrue(moneyIn.isIncome)
+        assertEquals(current.id, moneyIn.accountId)
+        assertNotEquals("TRANSFER", moneyIn.category)
+        assertEquals("Lubomir zolcak", moneyIn.merchant)
+    }
+
+    @Test
     fun `card payment and savings transfer both land on the account holding both numbers`() = runBlocking {
         // Default goes to savings so a fallback cannot make this pass by accident
         accounts.replaceAll { it.copy(isDefault = it.id == primaSavings.id) }

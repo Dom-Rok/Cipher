@@ -125,7 +125,7 @@ class TransactionParser @Inject constructor() {
     }
 
     private fun normalizeAmount(raw: String): String {
-        val trimmed = raw.trim().trimEnd('.', ',')
+        val trimmed = raw.replace(GROUPING_SPACE_REGEX, "").trim().trimEnd('.', ',')
         // European decimal comma: "23,70" or "1.234,56"
         if (DECIMAL_COMMA_REGEX.matches(trimmed)) {
             return trimmed.replace(".", "").replace(",", ".")
@@ -144,7 +144,8 @@ class TransactionParser @Inject constructor() {
     companion object {
         private val MULTI_SPACE_REGEX = Regex("\\s+")
         private val DECIMAL_COMMA_REGEX = Regex("^\\d{1,3}(?:\\.\\d{3})*,\\d{2}$|^\\d+,\\d{2}$")
-        private val exclusionRegexCache = ConcurrentHashMap<RegionParserRules, Regex>()
+        private val GROUPING_SPACE_REGEX = Regex("[ \\u00A0\\u202F]")
+        private val exclusionRegexCache =ConcurrentHashMap<RegionParserRules, Regex>()
         private val SYMBOL_CURRENCIES = mapOf(
             '$' to listOf("USD", "CAD", "AUD", "SGD", "NZD", "HKD", "MXN"),
             '€' to listOf("EUR"),

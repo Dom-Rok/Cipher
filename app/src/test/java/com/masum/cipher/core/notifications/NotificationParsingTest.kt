@@ -202,6 +202,34 @@ class NotificationParsingTest {
     }
 
     @Test
+    fun `Prima banka incoming payment with thousands separator and sender IBAN`() {
+        val result = parseNotification(
+            "EUR",
+            "Pripísanie sumy: 1 179,99 EUR",
+            "Na účet SK*5600*18841*001 bola pripísaná suma 1 179,99 EUR, SK7575000000000413064563 LUBOMIR ZOLCAK-ZOLIK, " +
+                "DISPO: 1 289,73 EUR (1 289,73 EUR), dňa: 15.10.2026 09:34:27"
+        )
+        assertTransaction(result, 1179.99, "LUBOMIR ZOLCAK-ZOLIK", "EUR", isIncome = true)
+    }
+
+    @Test
+    fun `Slovak amount with a non-breaking space as thousands separator`() {
+        val result = parseNotification(
+            "EUR",
+            "Pripísanie sumy: 2 450,00 EUR",
+            "Na účet SK*5600*18841*001 bola pripísaná suma 2 450,00 EUR, SK3111000000002612345678 FIRMA S.R.O., dňa: 15.10.2026 09:34:27"
+        )
+        assertTransaction(result, 2450.0, "FIRMA S.R.O.", "EUR", isIncome = true)
+    }
+
+    @Test
+    fun `date before an amount is not merged into it`() {
+        val result = parseNotification("EUR", "", "Platba kartou dňa 30.09.2026 120,00 EUR u LIDL")
+        assertNotNull(result)
+        assertEquals(120.0, result!!.amount, 0.001)
+    }
+
+    @Test
     fun `Slovak ATM withdrawal amount is parsed`() {
         val result = parseNotification("EUR", "SLSP", "Výber z bankomatu 60.00 EUR kartou *5566")
         assertNotNull(result)

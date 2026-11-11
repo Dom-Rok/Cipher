@@ -6,12 +6,15 @@ object SlovakParserRules : RegionParserRules {
     override val regionCode: String = "SK"
     override val defaultCurrency: String = "EUR"
 
+    // Slovak banks group thousands with a (non-breaking) space: "1 179,99 EUR"
+    private const val AMOUNT = "(?<![\\d.,])(\\d{1,3}(?:[ \\u00A0\\u202F]\\d{3})+(?:[.,]\\d{1,2})?|[\\d.,]+)"
+
     override val amountPatterns: List<Pattern> = listOf(
-        Pattern.compile("(?i)(?:eur|€)\\s+([\\d.,]+)"),
-        Pattern.compile("(?i)([\\d.,]+)\\s+(?:eur|€)"),
-        Pattern.compile("(?i)(?:platba|prípísanie|výber|suma)\\s+([\\d.,]+)"),
-        Pattern.compile("(?i):\\s*([\\d.,]+)\\s*(?:eur)?"),
-        Pattern.compile("(?i)(?<!a/c |account )([\\d.,]+)\\s+(?=eur|€)")
+        Pattern.compile("(?i)(?:eur|€)\\s+$AMOUNT"),
+        Pattern.compile("(?i)$AMOUNT\\s+(?:eur|€)"),
+        Pattern.compile("(?i)(?:platba|prípísanie|výber|suma)\\s+$AMOUNT"),
+        Pattern.compile("(?i):\\s*$AMOUNT\\s*(?:eur)?"),
+        Pattern.compile("(?i)(?<!a/c |account )$AMOUNT\\s+(?=eur|€)")
     )
 
     override val exclusionKeywords: List<String> = listOf(
@@ -38,7 +41,9 @@ object SlovakParserRules : RegionParserRules {
 
     override val structuralMerchantPatterns: List<Pattern> = listOf(
         // Prima banka: "Platba kartou *3677 v sume 12,19 EUR, Dr.Max 529, PO Novum,Presov,SK, DISPO: ..."
-        Pattern.compile("(?i)v\\s+sume\\s+[\\d.,]+\\s*(?:eur|€)\\s*,\\s*([^,]+)"),
+        // and incoming: "... pripísaná suma 1 179,99 EUR, SK7575000000000413064563 LUBOMIR ZOLCAK-ZOLIK, DISPO: ..."
+        // (the sender's IBAN is skipped; "Prevod ..." is left to the transfer patterns)
+        Pattern.compile("(?i)(?:v\\s+sume|suma)\\s+[\\d., \\u00A0\\u202F]+\\s*(?:eur|€)\\s*,\\s*(?:[A-Z]{2}\\d{2}[A-Z0-9]{8,30}\\s+)?(?!prevod\\b)([^,]+)"),
         Pattern.compile("(?i)^([A-Za-z][A-Za-z0-9\\s&.]{1,}?)\\s+(?:zaň|platba|transakcia)"),
         Pattern.compile("(?i)www\\.([A-Za-z0-9.]+)"),
         // Transfers: "Prevod z účtu *3677 v sume 100,00 EUR na účet Sporenie, ..." -> "Sporenie"
