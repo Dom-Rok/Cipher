@@ -20,6 +20,56 @@ import java.util.Calendar
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
+/**
+ * Number of months a time range spans, used as the divisor for monthly averages.
+ *
+ * - The range is clamped to [now] (future days don't count) and to the month of the first
+ *   transaction (so "All Time" doesn't divide by months before the user had any data).
+ * - Each calendar month contributes the fraction of it that the range covers, so the current,
+ *   still-running month is prorated by elapsed time instead of counting as a full month.
+ * - The result is never below 1.0, so short ranges (a week) report their plain total.
+ */
+internal fun calculateMonthsInRange(
+    rangeStart: Long,
+    rangeEnd: Long,
+    firstTransactionTime: Long?,
+    now: Long
+): Double {
+    if (firstTransactionTime == null) return 1.0
+
+    val firstMonthStart = Calendar.getInstance().apply {
+        timeInMillis = firstTransactionTime
+        set(Calendar.DAY_OF_MONTH, 1)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    val start = maxOf(rangeStart, firstMonthStart)
+    val endExclusive = if (rangeEnd >= now) now else rangeEnd + 1
+    if (endExclusive <= start) return 1.0
+
+    val cal = Calendar.getInstance().apply {
+        timeInMillis = start
+        set(Calendar.DAY_OF_MONTH, 1)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+
+    var months = 0.0
+    while (cal.timeInMillis < endExclusive) {
+        val monthStart = cal.timeInMillis
+        cal.add(Calendar.MONTH, 1)
+        val monthEnd = cal.timeInMillis
+        val overlap = minOf(monthEnd, endExclusive) - maxOf(monthStart, start)
+        if (overlap > 0) months += overlap.toDouble() / (monthEnd - monthStart)
+    }
+    return months.coerceAtLeast(1.0)
+}
+
 class GetInsightsUseCase @Inject constructor(
     private val repository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
@@ -78,6 +128,17 @@ class GetInsightsUseCase @Inject constructor(
 
             val (expenseFlow, incomeFlow, netFlow) = calculateFinancialFlowHistory(transactions)
 
+            val firstSpendTime = allTx
+                .filter { !it.isIncome && !it.category.equals("TRANSFER", ignoreCase = true) }
+                .minOfOrNull { it.timestamp }
+            val monthsInRange = calculateMonthsInRange(
+                rangeStart = timeRange.startTime,
+                rangeEnd = timeRange.endTime,
+                firstTransactionTime = firstSpendTime,
+                now = System.currentTimeMillis()
+            )
+            val monthlyAverages = calculateCategoryMonthlyAverages(transactions, customCategories, monthsInRange)
+
             InsightsContract.State(
                 isLoading = false,
                 currencyCode = settings.currencyCode,
@@ -95,6 +156,8 @@ class GetInsightsUseCase @Inject constructor(
                 netFlowTrendHistory = netFlow,
                 calendarHeatmap = calculateHeatmap(allTx),
                 categoryBreakdown = calculateCategories(transactions, customCategories),
+                categoryMonthlyAverages = monthlyAverages,
+                monthsInRange = monthsInRange,
                 customCategories = customCategories,
                 detectedSubscriptions = allSubscriptions,
                 allTransactions = allTx,
@@ -217,6 +280,36 @@ class GetInsightsUseCase @Inject constructor(
                     color = resolvedCategory.color.toArgb().toLong()
                 )
             }.sortedByDescending { it.amount }
+    }
+
+    private fun calculateCategoryMonthlyAverages(
+        transactions: List<TransactionEntity>,
+        customCategories: List<CustomCategoryEntity>,
+        months: Double
+    ): List<InsightsContract.CategoryMonthlyAverage> {
+        val expenses = transactions.filter { !it.isIncome && !it.category.equals("TRANSFER", ignoreCase = true) }
+        if (expenses.isEmpty() || months <= 0.0) return emptyList()
+
+        val averages = expenses.groupBy { it.category }
+            .map { (category, txs) ->
+                val total = txs.sumOf { it.amount }
+                val resolved = CategoryHelper.resolveCategory(category, customCategories)
+                Triple(resolved, total, total / months)
+            }
+            .sortedByDescending { it.third }
+
+        val max = averages.firstOrNull()?.third ?: return emptyList()
+        if (max <= 0.0) return emptyList()
+
+        return averages.map { (resolved, total, avg) ->
+            InsightsContract.CategoryMonthlyAverage(
+                category = resolved.displayName,
+                monthlyAverage = avg,
+                total = total,
+                fractionOfMax = (avg / max).toFloat(),
+                color = resolved.color.toArgb().toLong()
+            )
+        }
     }
 
     private fun calculateTopMerchants(transactions: List<TransactionEntity>): List<InsightsContract.MerchantData> {

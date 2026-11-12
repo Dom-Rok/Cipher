@@ -75,6 +75,7 @@ import com.masum.cipher.ui.components.TransactionDetailsSheet
 import com.masum.cipher.ui.components.TransactionSplitSheet
 import com.masum.cipher.ui.dashboard.DashboardScreen
 import com.masum.cipher.ui.dashboard.DashboardViewModel
+import com.masum.cipher.ui.habits.HabitsScreen
 import com.masum.cipher.ui.insights.DayDetailScreen
 import com.masum.cipher.ui.insights.InsightsScreen
 import com.masum.cipher.ui.insights.InsightsViewModel
@@ -351,8 +352,18 @@ class MainActivity : AppCompatActivity() {
                                     userPreferences = userPreferences,
                                     onNavigateToDayDetail = { timestamp -> navController.navigate("day_detail/$timestamp") },
                                     onNavigateToCategories = { navController.navigate("categories") },
-                                    onNavigateToAccounts = { navController.navigate("accounts") }
+                                    onNavigateToAccounts = { navController.navigate("accounts") },
+                                    onNavigateToHabits = { navController.navigate("habits") }
                                 )
+                            }
+                            composable(
+                                route = "habits?type={type}&key={key}",
+                                arguments = listOf(
+                                    navArgument("type") { type = NavType.StringType; defaultValue = "CATEGORY" },
+                                    navArgument("key") { type = NavType.StringType; nullable = true; defaultValue = null }
+                                )
+                            ) {
+                                HabitsScreen(onNavigateBack = { navController.popBackStack() })
                             }
                             composable("categories") {
                                 val viewModel: InsightsViewModel = hiltViewModel()

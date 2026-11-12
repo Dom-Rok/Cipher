@@ -100,7 +100,8 @@ fun InsightsScreen(
     userPreferences: UserPreferences,
     onNavigateToDayDetail: (Long) -> Unit,
     onNavigateToCategories: () -> Unit = {},
-    onNavigateToAccounts: () -> Unit = {}
+    onNavigateToAccounts: () -> Unit = {},
+    onNavigateToHabits: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings by userPreferences.settingsFlow.collectAsStateWithLifecycle(initialValue = null)
@@ -368,6 +369,52 @@ fun InsightsScreen(
                                             selectedCategoryForDetail = catData
                                         }
                                     )
+                                }
+                            }
+
+                            item {
+                                SectionLabel(stringResource(R.string.monthly_average_by_category).uppercase())
+                                VaultCard(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    backgroundColor = MaterialTheme.colorScheme.surfaceVariant
+                                ) {
+                                    com.masum.cipher.ui.components.CategoryMonthlyAverageChart(
+                                        averages = state.categoryMonthlyAverages,
+                                        monthsInRange = state.monthsInRange,
+                                        customCategories = state.customCategories,
+                                        currencySymbol = state.currencySymbol,
+                                        onCategoryClick = { avg ->
+                                            view.performVibrate(isHapticsEnabled, isLongPress = false)
+                                            selectedCategoryForDetail = state.categoryBreakdown
+                                                .firstOrNull { it.category == avg.category }
+                                        }
+                                    )
+                                }
+                            }
+
+                            item {
+                                VaultCard(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 16.dp, end = 16.dp, top = 14.dp),
+                                    backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    onClick = {
+                                        view.performVibrate(isHapticsEnabled, isLongPress = false)
+                                        onNavigateToHabits()
+                                    }
+                                ) {
+                                    Column {
+                                        Text(
+                                            text = stringResource(R.string.habits_entry_title),
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.habits_entry_subtitle),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
 

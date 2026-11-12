@@ -145,6 +145,97 @@ class GetInsightsUseCaseTest {
         assertTrue(state.categoryBreakdown.isEmpty())
     }
 
+    // ─── monthly average by category ─────────────────────────────────────
+
+    private fun ts(year: Int, month: Int, day: Int, hour: Int = 0): Long =
+        Calendar.getInstance().apply {
+            clear()
+            set(year, month, day, hour, 0, 0)
+        }.timeInMillis
+
+    @Test
+    fun `months in range counts whole past months`() {
+        val months = calculateMonthsInRange(
+            rangeStart = ts(2025, Calendar.JANUARY, 1),
+            rangeEnd = ts(2025, Calendar.APRIL, 1) - 1,
+            firstTransactionTime = ts(2024, Calendar.JUNE, 10),
+            now = ts(2025, Calendar.JUNE, 15)
+        )
+        assertEquals(3.0, months, 0.001)
+    }
+
+    @Test
+    fun `months in range prorates the current month`() {
+        // Jan 1 -> Feb 16 00:00 is 1 full month + 15 of 28 days (2025 is not a leap year)
+        val months = calculateMonthsInRange(
+            rangeStart = ts(2025, Calendar.JANUARY, 1),
+            rangeEnd = ts(2026, Calendar.JANUARY, 1) - 1,
+            firstTransactionTime = ts(2025, Calendar.JANUARY, 5),
+            now = ts(2025, Calendar.FEBRUARY, 16)
+        )
+        assertEquals(1.0 + 15.0 / 28.0, months, 0.001)
+    }
+
+    @Test
+    fun `months in range starts at the first transaction month for all time`() {
+        val months = calculateMonthsInRange(
+            rangeStart = 0L,
+            rangeEnd = Long.MAX_VALUE,
+            firstTransactionTime = ts(2025, Calendar.MARCH, 20),
+            now = ts(2025, Calendar.JUNE, 1)
+        )
+        assertEquals(3.0, months, 0.001) // March, April, May
+    }
+
+    @Test
+    fun `months in range is at least one for short ranges`() {
+        val months = calculateMonthsInRange(
+            rangeStart = ts(2025, Calendar.MARCH, 3),
+            rangeEnd = ts(2025, Calendar.MARCH, 10) - 1,
+            firstTransactionTime = ts(2024, Calendar.JANUARY, 1),
+            now = ts(2025, Calendar.JUNE, 1)
+        )
+        assertEquals(1.0, months, 0.001)
+    }
+
+    @Test
+    fun `months in range defaults to one when there are no transactions`() {
+        assertEquals(1.0, calculateMonthsInRange(0L, Long.MAX_VALUE, null, ts(2025, Calendar.JUNE, 1)), 0.001)
+    }
+
+    @Test
+    fun `category monthly averages are empty without expenses`() {
+        val state = invoke(listOf(income(1000.0)))
+        assertTrue(state.categoryMonthlyAverages.isEmpty())
+    }
+
+    @Test
+    fun `category monthly averages exclude income and transfers and sort descending`() {
+        val transfer = TransactionEntity(
+            amount = 999.0, merchant = "Transfer", currency = "INR", category = "TRANSFER",
+            timestamp = daysAgo(0), rawSms = null, isIncome = false
+        )
+        val state = invoke(listOf(
+            expense(100.0, category = "TRANSPORT"),
+            expense(300.0, category = "FOOD"),
+            income(5000.0),
+            transfer
+        ))
+
+        assertEquals(2, state.categoryMonthlyAverages.size)
+        assertEquals(300.0, state.categoryMonthlyAverages[0].total, 0.001)
+        assertEquals(1f, state.categoryMonthlyAverages[0].fractionOfMax, 0.001f)
+        assertEquals(1f / 3f, state.categoryMonthlyAverages[1].fractionOfMax, 0.001f)
+    }
+
+    @Test
+    fun `category monthly average divides the total by months in range`() {
+        val state = invoke(listOf(expense(300.0, category = "FOOD")))
+        // THIS_MONTH is clamped to a single (>= 1.0) month, so average equals total here
+        assertEquals(1.0, state.monthsInRange, 0.001)
+        assertEquals(300.0, state.categoryMonthlyAverages.single().monthlyAverage, 0.001)
+    }
+
     // ─── top merchants ───────────────────────────────────────────────────
 
     @Test

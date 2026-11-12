@@ -42,6 +42,15 @@ class InsightsContract {
     data class DayOfWeekData(val dayName: String, val amount: Double, val isMax: Boolean)
     @Immutable
     data class PeakHourData(val label: String, val amount: Double, val percentage: Float)
+    @Immutable
+    data class CategoryMonthlyAverage(
+        val category: String,
+        val monthlyAverage: Double,
+        val total: Double,
+        /** monthlyAverage relative to the largest average in the list (0..1), used for bar length. */
+        val fractionOfMax: Float,
+        val color: Long
+    )
 
     @Immutable
     data class State(
@@ -57,6 +66,8 @@ class InsightsContract {
         val netFlowTrendHistory: List<DashboardContract.Point> = emptyList(),
         val calendarHeatmap: Map<Long, Double> = emptyMap(),
         val categoryBreakdown: List<DashboardContract.CategoryData> = emptyList(),
+        val categoryMonthlyAverages: List<CategoryMonthlyAverage> = emptyList(),
+        val monthsInRange: Double = 1.0,
         val customCategories: List<com.masum.cipher.core.data.local.entity.CustomCategoryEntity> = emptyList(),
         val detectedSubscriptions: List<SubscriptionDetector.Subscription> = emptyList(),
         val allTransactions: List<TransactionEntity> = emptyList(),

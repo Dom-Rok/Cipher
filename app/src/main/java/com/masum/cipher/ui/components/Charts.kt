@@ -235,6 +235,155 @@ fun CategoryAllocationDonut(
     }
 }
 
+@Composable
+fun CategoryMonthlyAverageChart(
+    averages: List<InsightsContract.CategoryMonthlyAverage>,
+    monthsInRange: Double,
+    customCategories: List<com.masum.cipher.core.data.local.entity.CustomCategoryEntity> = emptyList(),
+    currencySymbol: String = com.masum.cipher.core.domain.model.AppCurrency.detectDefault().symbol,
+    onCategoryClick: (InsightsContract.CategoryMonthlyAverage) -> Unit = {}
+) {
+    if (averages.isEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 36.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(R.string.not_enough_category_data),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
+        return
+    }
+
+    val collapsedCount = 6
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val visible = if (expanded) averages else averages.take(collapsedCount)
+    val locale = LocalLocale.current.platformLocale
+
+    val animProgress = remember { Animatable(0f) }
+    val hasAnimated = rememberSaveable(averages) { mutableStateOf(false) }
+    LaunchedEffect(averages) {
+        if (!hasAnimated.value) {
+            animProgress.snapTo(0f)
+            animProgress.animateTo(1f, animationSpec = tween(900, easing = FastOutSlowInEasing))
+            hasAnimated.value = true
+        } else {
+            animProgress.snapTo(1f)
+        }
+    }
+
+    val monthsLabel = if (kotlin.math.abs(monthsInRange - Math.round(monthsInRange)) < 0.05) {
+        Math.round(monthsInRange).toString()
+    } else {
+        String.format(locale, "%.1f", monthsInRange)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.based_on_months, monthsLabel),
+            style = Typography.labelSmall.copy(fontFamily = Lato, fontSize = 11.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 2.dp)
+        )
+
+        visible.forEach { item ->
+            val categoryItem = com.masum.cipher.core.domain.model.CategoryHelper.resolveCategory(item.category, customCategories)
+            val displayName = if (categoryItem.titleRes != null) stringResource(categoryItem.titleRes) else categoryItem.displayName
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onCategoryClick(item) }
+                    .padding(vertical = 4.dp, horizontal = 2.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = categoryItem.icon,
+                            contentDescription = null,
+                            tint = categoryItem.color,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = displayName,
+                            style = Typography.bodyMedium.copy(
+                                fontFamily = Lato,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.5.sp
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
+                    Text(
+                        text = stringResource(
+                            R.string.per_month_format,
+                            com.masum.cipher.core.util.AppFormatters.formatCompactCurrency(item.monthlyAverage, currencySymbol = currencySymbol, locale = locale)
+                        ),
+                        style = Typography.titleMedium.copy(
+                            fontFamily = Lato,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth((item.fractionOfMax * animProgress.value).coerceIn(0.01f, 1f))
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(categoryItem.color)
+                    )
+                }
+            }
+        }
+
+        if (averages.size > collapsedCount) {
+            Text(
+                text = stringResource(if (expanded) R.string.show_less else R.string.show_all),
+                style = Typography.labelMedium.copy(fontFamily = Lato, fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { expanded = !expanded }
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+        }
+    }
+}
+
 private fun buildSmoothLinePath(pts: List<Offset>): Path {
     val path = Path()
     if (pts.size < 2) return path
@@ -1135,3 +1284,200 @@ fun CalendarHeatmap(
     }
 }
 
+
+/**
+ * Slim rounded bar chart in the same visual language as [PeakHoursChart]: dashed grid lines with
+ * compact y-axis labels, gradient bars whose strength follows the value, tap-for-tooltip and an
+ * intro animation. Used by the spending-habits screen for monthly / weekday / time-of-day bars.
+ *
+ * @param averageValue optional reference line (for example the monthly average).
+ */
+@Composable
+fun SlimBarChart(
+    values: List<Double>,
+    labels: List<String>,
+    currencySymbol: String = com.masum.cipher.core.domain.model.AppCurrency.detectDefault().symbol,
+    accent: Color = MaterialTheme.colorScheme.primary,
+    averageValue: Double? = null,
+    chartHeight: androidx.compose.ui.unit.Dp = 168.dp
+) {
+    if (values.isEmpty()) return
+
+    val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    val surface = MaterialTheme.colorScheme.surface
+    val density = LocalDensity.current
+    val textMeasurer = rememberTextMeasurer()
+
+    val animProgress = remember { Animatable(0f) }
+    val hasAnimated = rememberSaveable(values) { mutableStateOf(false) }
+    LaunchedEffect(values) {
+        if (!hasAnimated.value) {
+            animProgress.snapTo(0f)
+            animProgress.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
+            hasAnimated.value = true
+        } else {
+            animProgress.snapTo(1f)
+        }
+    }
+
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: java.util.Locale.getDefault()
+    var tappedIdx by remember(values) { mutableStateOf<Int?>(null) }
+    val barCount = values.size
+    val maxAmount = (values.maxOrNull() ?: 0.0).coerceAtLeast(1.0)
+    val anchorIndices = if (barCount <= 12) values.indices.toList()
+        else listOf(0, barCount / 4, barCount / 2, 3 * barCount / 4, barCount - 1)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(chartHeight)
+            .padding(top = 16.dp)
+            .pointerInput(values) {
+                detectTapGestures { offset ->
+                    val padL = with(density) { 48.dp.toPx() }
+                    val padR = with(density) { 16.dp.toPx() }
+                    val availW = size.width - padL - padR
+                    val idx = ((offset.x - padL) / (availW / barCount)).toInt().coerceIn(0, barCount - 1)
+                    tappedIdx = if (tappedIdx == idx) null else idx
+                }
+            }
+    ) {
+        val chartPadL = with(density) { 48.dp.toPx() }
+        val chartPadR = with(density) { 16.dp.toPx() }
+        val chartPadT = with(density) { 16.dp.toPx() }
+        val chartPadB = with(density) { 26.dp.toPx() }
+
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val plotW = w - chartPadL - chartPadR
+            val plotH = h - chartPadT - chartPadB
+            val slotW = plotW / barCount
+            val barW = (slotW * 0.55f).coerceAtMost(with(density) { 16.dp.toPx() })
+            val cornerR = barW / 2f
+
+            val gridCount = 4
+            for (step in 0..gridCount) {
+                val frac = step.toFloat() / gridCount
+                val yPx = chartPadT + plotH - (frac * plotH)
+                drawLine(
+                    color = onSurfaceVariant.copy(alpha = 0.15f),
+                    start = Offset(chartPadL, yPx),
+                    end = Offset(w - chartPadR, yPx),
+                    strokeWidth = with(density) { 1.dp.toPx() },
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))
+                )
+                val measured = textMeasurer.measure(
+                    text = com.masum.cipher.core.util.AppFormatters.formatCompactCurrency(frac * maxAmount, currencySymbol = currencySymbol, locale = locale),
+                    style = TextStyle(color = onSurfaceVariant.copy(alpha = 0.7f), fontSize = 9.sp, fontWeight = FontWeight.Normal)
+                )
+                drawText(
+                    textLayoutResult = measured,
+                    topLeft = Offset(chartPadL - measured.size.width - with(density) { 6.dp.toPx() }, yPx - measured.size.height / 2f)
+                )
+            }
+
+            values.forEachIndexed { i, amount ->
+                val intensity = (amount / maxAmount).toFloat().coerceIn(0f, 1f)
+                val animH = plotH * intensity * animProgress.value
+                val barCx = chartPadL + i * slotW + slotW / 2f
+                val barLeft = barCx - barW / 2f
+                val barTop = chartPadT + plotH - animH
+                val barBottom = chartPadT + plotH
+                val isTapped = tappedIdx == i
+                val baseAlpha = if (intensity > 0.1f) 0.3f else 0.15f
+                val barAlpha = baseAlpha + intensity * 0.7f
+                val topColor = accent.copy(alpha = if (isTapped) 1f else barAlpha)
+                val bottomColor = accent.copy(alpha = if (isTapped) 0.6f else barAlpha * 0.3f)
+                val barBrush = Brush.verticalGradient(colors = listOf(topColor, bottomColor), startY = barTop, endY = barBottom)
+
+                if (animH > cornerR * 2) {
+                    val path = Path().apply {
+                        moveTo(barLeft, barBottom)
+                        lineTo(barLeft, barTop + cornerR)
+                        quadraticTo(barLeft, barTop, barLeft + cornerR, barTop)
+                        lineTo(barLeft + barW - cornerR, barTop)
+                        quadraticTo(barLeft + barW, barTop, barLeft + barW, barTop + cornerR)
+                        lineTo(barLeft + barW, barBottom)
+                        close()
+                    }
+                    drawPath(path, brush = barBrush)
+                } else if (animH > 0f) {
+                    drawCircle(topColor, radius = animH / 2f, center = Offset(barCx, barTop + animH / 2f))
+                }
+
+                if (isTapped) {
+                    drawRect(
+                        color = accent.copy(alpha = 0.07f),
+                        topLeft = Offset(barLeft - with(density) { 4.dp.toPx() }, chartPadT),
+                        size = Size(barW + with(density) { 8.dp.toPx() }, plotH)
+                    )
+                }
+            }
+
+            if (averageValue != null && averageValue > 0.0) {
+                val y = chartPadT + plotH - (plotH * (averageValue / maxAmount).toFloat().coerceIn(0f, 1f) * animProgress.value)
+                drawLine(
+                    color = accent.copy(alpha = 0.8f),
+                    start = Offset(chartPadL, y),
+                    end = Offset(w - chartPadR, y),
+                    strokeWidth = with(density) { 1.5.dp.toPx() },
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 8f))
+                )
+            }
+
+            anchorIndices.forEach { idx ->
+                val label = labels.getOrNull(idx) ?: return@forEach
+                val xPx = chartPadL + idx * slotW + slotW / 2f
+                val measured = textMeasurer.measure(
+                    label,
+                    TextStyle(color = onSurfaceVariant.copy(alpha = 0.65f), fontSize = 9.sp, fontWeight = FontWeight.Normal)
+                )
+                drawText(
+                    measured,
+                    topLeft = Offset(
+                        (xPx - measured.size.width / 2f).coerceIn(chartPadL, (w - chartPadR - measured.size.width).coerceAtLeast(chartPadL)),
+                        chartPadT + plotH + with(density) { 7.dp.toPx() }
+                    )
+                )
+            }
+
+            val tapped = tappedIdx
+            if (tapped != null) {
+                val amount = values.getOrNull(tapped) ?: return@Canvas
+                val intensity = (amount / maxAmount).toFloat()
+                val barCx = chartPadL + tapped * slotW + slotW / 2f
+                val barTopY = chartPadT + plotH - plotH * intensity * animProgress.value
+
+                val amtMeasured = textMeasurer.measure(
+                    com.masum.cipher.core.util.AppFormatters.formatCurrency(amount, currencySymbol, locale),
+                    TextStyle(color = onSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                )
+                val lblMeasured = textMeasurer.measure(
+                    labels.getOrNull(tapped).orEmpty(),
+                    TextStyle(color = onSurfaceVariant, fontSize = 9.sp, fontWeight = FontWeight.Normal)
+                )
+                val pH = with(density) { 10.dp.toPx() }
+                val pV = with(density) { 7.dp.toPx() }
+                val tipW = maxOf(amtMeasured.size.width, lblMeasured.size.width) + pH * 2
+                val tipH = amtMeasured.size.height + lblMeasured.size.height + pV * 2 + with(density) { 3.dp.toPx() }
+                val tipR = with(density) { 8.dp.toPx() }
+                val tipL = (barCx - tipW / 2f).coerceIn(chartPadL, (w - chartPadR - tipW).coerceAtLeast(chartPadL))
+                val tipT = (barTopY - tipH - with(density) { 10.dp.toPx() }).coerceAtLeast(chartPadT)
+
+                drawIntoCanvas { canvas ->
+                    val paint = android.graphics.Paint().apply {
+                        isAntiAlias = true; color = android.graphics.Color.TRANSPARENT
+                        setShadowLayer(with(density) { 8.dp.toPx() }, 0f, with(density) { 2.dp.toPx() }, android.graphics.Color.argb(50, 0, 0, 0))
+                    }
+                    canvas.nativeCanvas.drawRoundRect(tipL, tipT, tipL + tipW, tipT + tipH, tipR, tipR, paint)
+                }
+                drawRoundRect(color = surface, topLeft = Offset(tipL, tipT), size = Size(tipW, tipH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(tipR))
+                drawRoundRect(color = accent.copy(alpha = 0.7f), topLeft = Offset(tipL, tipT), size = Size(tipW, tipH), cornerRadius = androidx.compose.ui.geometry.CornerRadius(tipR), style = Stroke(with(density) { 1.dp.toPx() }))
+                drawText(amtMeasured, topLeft = Offset(tipL + (tipW - amtMeasured.size.width) / 2f, tipT + pV))
+                drawText(lblMeasured, topLeft = Offset(tipL + (tipW - lblMeasured.size.width) / 2f, tipT + pV + amtMeasured.size.height + with(density) { 3.dp.toPx() }))
+            }
+        }
+    }
+}
