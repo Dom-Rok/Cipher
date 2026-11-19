@@ -5,5 +5,6 @@ data class ParsedTransaction(
     val merchant: String,
     val currency: String,
     val isIncome: Boolean,
-    val accountLast4: String? = null
+    val accountLast4: String? = null,
+    val isStorno: Boolean = false
 )

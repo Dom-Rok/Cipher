@@ -100,6 +100,7 @@
     <string name="cat_bills_utilities">বিল ও ইউটিলিটি</string>
     <string name="cat_investment">বিনিয়োগ</string>
     <string name="cat_income">আয়</string>
+    <string name="cat_storno">স্টর্নো</string>
     <string name="cat_general">সাধারণ</string>
 
     <string name="filter_title">লেনদেন ফিল্টার করুন</string>

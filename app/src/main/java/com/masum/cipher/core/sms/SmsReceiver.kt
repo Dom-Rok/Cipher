@@ -7,6 +7,7 @@ import android.provider.Telephony
 import com.masum.cipher.core.data.local.entity.TransactionEntity
 import com.masum.cipher.core.data.local.pref.UserPreferences
 import com.masum.cipher.core.data.repository.TransactionRepository
+import com.masum.cipher.core.domain.model.TransactionCategory
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +49,7 @@ class SmsReceiver : BroadcastReceiver() {
                                     merchant = parsed.merchant,
                                     currency = parsed.currency,
                                     timestamp = System.currentTimeMillis(),
-                                    category = "",
+                                    category = if (parsed.isStorno) TransactionCategory.STORNO.name else "",
                                     rawSms = body,
                                     isIncome = parsed.isIncome
                                 )

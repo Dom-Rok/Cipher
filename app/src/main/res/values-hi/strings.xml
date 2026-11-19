@@ -100,6 +100,7 @@
     <string name="cat_bills_utilities">बिल और उपयोगिताएं</string>
     <string name="cat_investment">निवेश</string>
     <string name="cat_income">आय</string>
+    <string name="cat_storno">स्टॉर्नो</string>
     <string name="cat_general">सामान्य</string>
 
     <string name="filter_title">लेनदेन फ़िल्टर करें</string>

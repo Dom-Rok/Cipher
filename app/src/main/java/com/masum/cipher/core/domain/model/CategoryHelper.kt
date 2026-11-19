@@ -41,7 +41,7 @@ object CategoryHelper {
         val defaultList = if (includeIncome) {
             TransactionCategory.entries.map { CategoryItem.fromDefault(it) }
         } else {
-            TransactionCategory.entries.filter { it != TransactionCategory.INCOME }.map { CategoryItem.fromDefault(it) }
+            TransactionCategory.entries.filter { !it.isIncomeCategory }.map { CategoryItem.fromDefault(it) }
         }
         val customList = customCategories.map { CategoryItem.fromCustom(it) }
         return defaultList + customList

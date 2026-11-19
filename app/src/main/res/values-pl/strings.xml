@@ -100,6 +100,7 @@
     <string name="cat_bills_utilities">Rachunki i opłaty</string>
     <string name="cat_investment">Inwestycje</string>
     <string name="cat_income">Dochód</string>
+    <string name="cat_storno">Storno</string>
     <string name="cat_general">Ogólne</string>
 
     <string name="filter_title">Filtruj transakcje</string>

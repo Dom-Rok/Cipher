@@ -6,6 +6,7 @@ import com.masum.cipher.core.data.local.entity.TransactionEntity
 import com.masum.cipher.core.data.local.pref.UserPreferences
 import com.masum.cipher.core.data.repository.TransactionRepository
 import com.masum.cipher.core.sms.TransactionParser
+import com.masum.cipher.core.domain.model.TransactionCategory
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -98,7 +99,7 @@ class TransactionNotificationService : NotificationListenerService() {
                     merchant = parsedTx.merchant,
                     amount = parsedTx.amount,
                     currency = parsedTx.currency,
-                    category = "",
+                    category = if (parsedTx.isStorno) TransactionCategory.STORNO.name else "",
                     isIncome = parsedTx.isIncome,
                     rawSms = storedMessage,
                     timestamp = System.currentTimeMillis()

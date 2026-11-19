@@ -99,6 +99,7 @@
     <string name="cat_bills_utilities">Factures et Services</string>
     <string name="cat_investment">Investissement</string>
     <string name="cat_income">Revenus</string>
+    <string name="cat_storno">Annulation</string>
     <string name="cat_general">Général</string>
 
     <string name="filter_title">Filtrer les transactions</string>

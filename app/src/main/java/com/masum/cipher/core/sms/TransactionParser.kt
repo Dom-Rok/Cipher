@@ -25,27 +25,97 @@ class TransactionParser @Inject constructor() {
 
     private fun tryParseWithRules(message: String, rules: RegionParserRules): ParsedTransaction? {
         if (hasExclusionKeywords(message, rules)) return null
-        if (!hasTransactionIntent(message, rules)) return null
-        if (!hasTransactionEvidence(message, rules)) return null
 
-        val amount = extractAmount(message, rules) ?: return null
+        // A storno (payment cancellation/reversal) is itself proof of a transaction,
+        // so it does not need the region's intent/evidence keywords to be present.
+        val isStorno = isStorno(message)
+        if (!isStorno) {
+            if (!hasTransactionIntent(message, rules)) return null
+            if (!hasTransactionEvidence(message, rules)) return null
+        }
 
-        var merchant = extractP2PSender(message)
+        val amount = (if (isStorno) extractLocalizedAmount(message) else null)
+            ?: extractAmount(message, rules)
+            ?: return null
+
+        var merchant = if (isStorno) extractMerchantAfterAmount(message) else null
+        if (merchant == null) merchant = extractP2PSender(message)
         if (merchant == null) merchant = findBrandInText(message, rules)
         if (merchant == null) merchant = extractMerchantStructural(message, rules)
 
         val isDebit = TransactionPatterns.DEBIT_KEYWORDS.any { message.contains(it, ignoreCase = true) }
         val isCredit = TransactionPatterns.CREDIT_KEYWORDS.any { message.contains(it, ignoreCase = true) }
-        val isIncome = isCredit && !isDebit
+        // A storno always returns money to the user, even if the text mentions the original debit.
+        val isIncome = isStorno || (isCredit && !isDebit)
         val accountLast4 = extractAccountLast4(message)
 
         return ParsedTransaction(
             amount = amount,
-            merchant = sanitizeMerchant(merchant ?: "Miscellaneous"),
+            merchant = sanitizeMerchant(merchant ?: if (isStorno) STORNO_MERCHANT else "Miscellaneous"),
             currency = rules.defaultCurrency,
             isIncome = isIncome,
-            accountLast4 = accountLast4
+            accountLast4 = accountLast4,
+            isStorno = isStorno
         )
+    }
+
+    fun isStorno(message: String): Boolean =
+        TransactionPatterns.STORNO_PATTERN.matcher(message).find()
+
+    /**
+     * Extracts the first amount written next to a currency symbol/code, supporting both
+     * "1,234.56" and European "1.234,56" / "25,00" notations. Storno messages come mostly
+     * from European banks, where the generic region patterns would misread "25,00" as 2500.
+     */
+    private fun extractLocalizedAmount(message: String): Double? {
+        val match = LOCALIZED_AMOUNT_PATTERNS
+            .mapNotNull { pattern ->
+                val matcher = pattern.matcher(message)
+                if (matcher.find()) matcher.start(1) to matcher.group(1) else null
+            }
+            .minByOrNull { it.first }
+            ?: return null
+        val value = parseLocalizedNumber(match.second) ?: return null
+        return value.takeIf { it > 0 }
+    }
+
+    /**
+     * Card notifications from many European banks follow "<amount> <CUR>, <MERCHANT>,<city>,...",
+     * e.g. "Storno transakcie kartou *3677 v sume 16,51 EUR, ALIEXPRESS.COM,Luxembourg,LU, ...".
+     */
+    private fun extractMerchantAfterAmount(message: String): String? {
+        val matcher = MERCHANT_AFTER_AMOUNT_PATTERN.matcher(message)
+        while (matcher.find()) {
+            val raw = matcher.group(2)?.trim() ?: continue // group 1 is the amount
+            if (raw.none { it.isLetter() }) continue
+            if (TransactionPatterns.MERCHANT_FALSE_POSITIVE_PREFIXES.any { raw.lowercase().startsWith(it) }) continue
+            return raw
+        }
+        return null
+    }
+
+    private fun parseLocalizedNumber(raw: String): Double? {
+        val compact = raw.replace(WHITESPACE_REGEX, "")
+        val lastComma = compact.lastIndexOf(',')
+        val lastDot = compact.lastIndexOf('.')
+        val normalized = when {
+            lastComma >= 0 && lastDot >= 0 -> {
+                if (lastComma > lastDot) compact.replace(".", "").replace(',', '.')
+                else compact.replace(",", "")
+            }
+            lastComma >= 0 -> {
+                val decimals = compact.length - lastComma - 1
+                if (decimals in 1..2 && compact.count { it == ',' } == 1) compact.replace(',', '.')
+                else compact.replace(",", "")
+            }
+            lastDot >= 0 -> {
+                val decimals = compact.length - lastDot - 1
+                if (decimals in 1..2 && compact.count { it == '.' } == 1) compact
+                else compact.replace(".", "")
+            }
+            else -> compact
+        }
+        return normalized.toDoubleOrNull()
     }
 
     private fun hasExclusionKeywords(message: String, rules: RegionParserRules): Boolean {
@@ -92,7 +162,19 @@ class TransactionParser @Inject constructor() {
     }
 
     companion object {
+        const val STORNO_MERCHANT = "STORNO"
         private val MULTI_SPACE_REGEX = Regex("\\s+")
+        private val WHITESPACE_REGEX = Regex("\\s")
+        private const val CURRENCY_TOKEN =
+            "(?:[$€£¥₹]|\\b(?:EUR|USD|GBP|CHF|CZK|PLN|HUF|RON|RSD|BAM|KM|HRK|BGN|MKD|SEK|NOK|DKK|INR|AED|SGD|CAD|AUD|RS|KN|KČ|ZŁ|DIN|LEI|FT)\\b\\.?)"
+        private const val NUMBER_TOKEN = "(\\d{1,3}(?:[.,\\s]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)"
+        private val MERCHANT_AFTER_AMOUNT_PATTERN = java.util.regex.Pattern.compile(
+            "(?iu)$NUMBER_TOKEN\\s*$CURRENCY_TOKEN\\s*,\\s*([^,:()]{2,40}?)\\s*,"
+        )
+        private val LOCALIZED_AMOUNT_PATTERNS = listOf(
+            java.util.regex.Pattern.compile("(?iu)$CURRENCY_TOKEN\\s*$NUMBER_TOKEN(?![\\d.,]*\\d)"),
+            java.util.regex.Pattern.compile("(?iu)(?<![\\d.,])$NUMBER_TOKEN\\s*$CURRENCY_TOKEN")
+        )
         private val MERCHANT_PREFIX_CLEANUP = Regex("^(?:to|from|payment\\s+to|transfer\\s+to)\\s+", RegexOption.IGNORE_CASE)
         private val MERCHANT_TRAILING_CLEANUP = Regex("(?i)\\b(?:using|via|on|ref|vpa|upi|card|with|rrn|txn|id|auth|deposited|credited|in|into|for|towards|bank|account|a/c)\\b.*")
         private val NUMERIC_CLEANUP = Regex("[^\\d.]")

@@ -99,6 +99,7 @@
     <string name="cat_bills_utilities">Rechnungen &amp; Tarife</string>
     <string name="cat_investment">Investition</string>
     <string name="cat_income">Einkommen</string>
+    <string name="cat_storno">Storno</string>
     <string name="cat_general">Allgemein</string>
 
     <string name="filter_title">Transaktionen filtern</string>

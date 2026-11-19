@@ -99,6 +99,7 @@
     <string name="cat_bills_utilities">光熱費・通信費</string>
     <string name="cat_investment">投資</string>
     <string name="cat_income">収入</string>
+    <string name="cat_storno">取消</string>
     <string name="cat_general">一般</string>
 
     <string name="filter_title">取引を絞り込む</string>
