@@ -12,7 +12,7 @@ interface MerchantAliasDao {
     @Query("SELECT * FROM merchant_aliases ORDER BY rowid DESC")
     fun getAllAliases(): Flow<List<MerchantAliasEntity>>
 
-    @Query("SELECT * FROM merchant_aliases WHERE rawName = :rawName COLLATE NOCASE LIMIT 1")
+    @Query("SELECT * FROM merchant_aliases WHERE rawName = :rawName COLLATE NOCASE ORDER BY isUserDefined DESC, rowid DESC LIMIT 1")
     suspend fun getAliasForRawName(rawName: String): MerchantAliasEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

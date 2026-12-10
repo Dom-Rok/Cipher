@@ -146,6 +146,49 @@ class ProcessIncomingTransactionUseCaseTest {
     }
 
     @Test
+    fun userRenameRuleSavedFromEditedTransactionAppliesToNextTransaction() = runBlocking {
+        val first = useCase(
+            TransactionEntity(
+                amount = 10.0, merchant = "ABC 123", currency = "EUR", category = "",
+                timestamp = 1_000_000L, rawSms = "Platba ABC 123", isIncome = false
+            )
+        )
+        assertEquals("Abc 123", first!!.merchant)
+
+        // The user edits the merchant shown in the app and saves it as a rule for the future
+        SaveMerchantRuleUseCase(fakeMerchantAliasDao.asDao())(first.merchant, "Abc")
+
+        val next = useCase(
+            TransactionEntity(
+                amount = 12.0, merchant = "ABC 123", currency = "EUR", category = "",
+                timestamp = 5_000_000L, rawSms = "Platba ABC 123", isIncome = false
+            )
+        )
+        assertEquals("Abc", next!!.merchant)
+    }
+
+    @Test
+    fun userRenameRuleAppliesAfterRawNameIsCleaned() = runBlocking {
+        val first = useCase(
+            TransactionEntity(
+                amount = 10.0, merchant = "ABC 123*POS 4411", currency = "EUR", category = "",
+                timestamp = 1_000_000L, rawSms = "Platba ABC 123*POS 4411", isIncome = false
+            )
+        )
+        assertEquals("Abc 123", first!!.merchant)
+
+        SaveMerchantRuleUseCase(fakeMerchantAliasDao.asDao())(first.merchant, "Abc")
+
+        val next = useCase(
+            TransactionEntity(
+                amount = 12.0, merchant = "ABC 123*POS 4411", currency = "EUR", category = "",
+                timestamp = 5_000_000L, rawSms = "Platba ABC 123*POS 4411", isIncome = false
+            )
+        )
+        assertEquals("Abc", next!!.merchant)
+    }
+
+    @Test
     fun differentMerchantsWithSameAmountWithinWindowAreBothAllowed() = runBlocking {
         val existing = TransactionEntity(
             id = 1L,
@@ -345,7 +388,9 @@ class ProcessIncomingTransactionUseCaseTest {
     }
 
     private class FakeMerchantAliasDao {
+        // Keyed case-sensitively like the Room primary key, looked up case-insensitively like the query
         val aliases = mutableMapOf<String, String>()
+        val userDefined = mutableSetOf<String>()
 
         fun asDao(): MerchantAliasDao {
             return Proxy.newProxyInstance(
@@ -355,13 +400,16 @@ class ProcessIncomingTransactionUseCaseTest {
                 when (method.name) {
                     "getAliasForRawName" -> {
                         val raw = args[0] as String
-                        aliases.entries.firstOrNull { it.key.equals(raw, ignoreCase = true) }?.let {
-                            MerchantAliasEntity(it.key, it.value)
-                        }
+                        aliases.entries
+                            .filter { it.key.equals(raw, ignoreCase = true) }
+                            .sortedByDescending { it.key in userDefined }
+                            .firstOrNull()
+                            ?.let { MerchantAliasEntity(it.key, it.value, it.key in userDefined) }
                     }
                     "insertAlias" -> {
                         val entity = args[0] as MerchantAliasEntity
                         aliases[entity.rawName] = entity.cleanName
+                        if (entity.isUserDefined) userDefined.add(entity.rawName) else userDefined.remove(entity.rawName)
                         Unit
                     }
                     else -> null

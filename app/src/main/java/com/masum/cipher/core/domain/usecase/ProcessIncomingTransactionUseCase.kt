@@ -46,27 +46,17 @@ class ProcessIncomingTransactionUseCase @Inject constructor(
 
         val rawMerchant = transaction.merchant.trim()
         val alias = merchantAliasDao.getAliasForRawName(rawMerchant)
-        val finalMerchant: String
-        val finalCategory: String
-
-        if (alias != null) {
-            finalMerchant = alias.cleanName
-            val savedCategory = categoryRuleDao.getCategoryForMerchant(finalMerchant)
-            finalCategory = transaction.category.ifBlank {
-                savedCategory ?: categorizerEngine.categorize(finalMerchant).name
-            }
-        } else {
-            val cleanName = categorizerEngine.cleanMerchantName(transaction.merchant)
-            val savedCategory = categoryRuleDao.getCategoryForMerchant(cleanName)
-            val autoCategory = categorizerEngine.categorize(cleanName)
-
+        val resolvedMerchant = alias?.cleanName ?: categorizerEngine.cleanMerchantName(transaction.merchant).also { cleanName ->
             if (cleanName != transaction.merchant) {
                 merchantAliasDao.insertAlias(MerchantAliasEntity(rawMerchant, cleanName))
             }
-            finalMerchant = cleanName
-            finalCategory = transaction.category.ifBlank {
-                savedCategory ?: autoCategory.name
-            }
+        }
+        // A rename rule the user saved from a transaction is keyed by the name they saw, which is
+        // the already cleaned name, not the raw SMS / notification text. Follow it from there.
+        val finalMerchant = applyUserRenameRules(resolvedMerchant)
+        val savedCategory = categoryRuleDao.getCategoryForMerchant(finalMerchant)
+        val finalCategory = transaction.category.ifBlank {
+            savedCategory ?: categorizerEngine.categorize(finalMerchant).name
         }
 
         val start = monthStart()
@@ -160,6 +150,19 @@ class ProcessIncomingTransactionUseCase @Inject constructor(
         return savedTx
     }
 
+    private suspend fun applyUserRenameRules(merchant: String): String {
+        var current = merchant
+        val seen = mutableSetOf(current.lowercase())
+        repeat(MAX_RENAME_HOPS) {
+            val rule = merchantAliasDao.getAliasForRawName(current.trim()) ?: return current
+            if (!rule.isUserDefined) return current
+            val next = rule.cleanName.trim()
+            if (next.isBlank() || !seen.add(next.lowercase())) return current
+            current = next
+        }
+        return current
+    }
+
     private suspend fun checkBudgetAlert(previousSpent: Double) {
         val settings = onGetSettings?.invoke() ?: userPreferences?.settingsFlow?.first()
         val baseBudget = settings?.monthlyBudget ?: 0.0
@@ -181,6 +184,7 @@ class ProcessIncomingTransactionUseCase @Inject constructor(
 
     companion object {
         private const val TRANSFER_CATEGORY = "TRANSFER"
+        private const val MAX_RENAME_HOPS = 5
         private const val TRANSFER_PAIR_WINDOW_MS = 10 * 60_000L
         internal const val AUTO_ADDED_SIDE_NOTE = "Auto-added: other side of a transfer"
         private val TRANSFER_KEYWORDS = listOf(
