@@ -109,6 +109,7 @@ import compose.icons.LucideIcons
 import compose.icons.lucideicons.Activity
 import compose.icons.lucideicons.BellRing
 import compose.icons.lucideicons.BookOpen
+import compose.icons.lucideicons.Landmark
 import compose.icons.lucideicons.Bug
 import compose.icons.lucideicons.CalendarClock
 import compose.icons.lucideicons.Check
@@ -161,6 +162,7 @@ fun SettingsScreen(
     onNavigateToPrivacy: () -> Unit,
     onNavigateToManageApps: () -> Unit,
     onNavigateToSmartRules: () -> Unit,
+    onNavigateToCustomParsers: () -> Unit = {},
     onNavigateToCategories: () -> Unit = {},
     onNavigateToAccounts: () -> Unit = {},
     onNavigateToCurrency: () -> Unit = {},
@@ -967,6 +969,14 @@ Column(modifier = Modifier.fillMaxWidth()) {
                         title = stringResource(R.string.manage_category_rules_title),
                         subtitle = stringResource(R.string.manage_category_rules_desc),
                         onClick = onNavigateToSmartRules
+                    )
+
+                    if (matchRules) VaultSettingsItem(
+                        isHapticsEnabled = state.isHapticsEnabled,
+                        icon = LucideIcons.Landmark,
+                        title = stringResource(R.string.custom_parsers_title),
+                        subtitle = stringResource(R.string.custom_parsers_desc),
+                        onClick = onNavigateToCustomParsers
                     )
                     
                     if (matchAccounts) VaultSettingsItem(

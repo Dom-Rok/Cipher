@@ -2,6 +2,7 @@ package com.masum.cipher.core.notifications
 
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.masum.cipher.core.data.local.dao.CustomParserRuleDao
 import com.masum.cipher.core.data.local.entity.TransactionEntity
 import com.masum.cipher.core.data.local.pref.UserPreferences
 import com.masum.cipher.core.data.repository.TransactionRepository
@@ -25,6 +26,9 @@ class TransactionNotificationService : NotificationListenerService() {
 
     @Inject
     lateinit var transactionRepository: TransactionRepository
+
+    @Inject
+    lateinit var customParserRuleDao: CustomParserRuleDao
 
     @Inject
     lateinit var packageInstallReceiver: PackageInstallReceiver
@@ -84,15 +88,22 @@ class TransactionNotificationService : NotificationListenerService() {
         val currencyCode = cachedCurrencyCode
         serviceScope.launch {
             val header = NotificationTextAssembler.assemble(title = title, titleBig = titleBig)
-            val parsedTx = transactionParser.parse(fullMessage, currencyCode, header)
+            val appLabel = try {
+                val pm = packageManager
+                val appInfo = pm.getApplicationInfo(packageName, 0)
+                pm.getApplicationLabel(appInfo).toString()
+            } catch (e: Exception) {
+                null
+            }
+            val parsedTx = transactionParser.parse(
+                fullMessage,
+                currencyCode,
+                header,
+                customRules = customParserRuleDao.getEnabled(),
+                // Custom rules' source filter can target the app name, package or title.
+                source = listOfNotNull(appLabel, packageName, header.takeIf { it.isNotBlank() }).joinToString(" ")
+            )
             if (parsedTx != null) {
-                val appLabel = try {
-                    val pm = packageManager
-                    val appInfo = pm.getApplicationInfo(packageName, 0)
-                    pm.getApplicationLabel(appInfo).toString()
-                } catch (e: Exception) {
-                    null
-                }
 
                 val storedMessage = if (!appLabel.isNullOrBlank() && !fullMessage.startsWith("[$appLabel]")) {
                     "[$appLabel] $fullMessage"
@@ -104,7 +115,7 @@ class TransactionNotificationService : NotificationListenerService() {
                     merchant = parsedTx.merchant,
                     amount = parsedTx.amount,
                     currency = parsedTx.currency,
-                    category = "",
+                    category = parsedTx.category.orEmpty(),
                     isIncome = parsedTx.isIncome,
                     rawSms = storedMessage,
                     timestamp = System.currentTimeMillis()

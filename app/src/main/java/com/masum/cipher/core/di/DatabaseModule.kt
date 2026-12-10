@@ -44,7 +44,8 @@ object DatabaseModule {
                 AppDatabase.MIGRATION_8_9,
                 AppDatabase.MIGRATION_9_10,
                 AppDatabase.MIGRATION_10_11,
-                AppDatabase.MIGRATION_11_12
+                AppDatabase.MIGRATION_11_12,
+                AppDatabase.MIGRATION_12_13
             )
             .fallbackToDestructiveMigration(dropAllTables = false)
             .build()
@@ -91,6 +92,11 @@ object DatabaseModule {
     }
 
     @Provides
+    fun provideCustomParserRuleDao(database: AppDatabase): com.masum.cipher.core.data.local.dao.CustomParserRuleDao {
+        return database.customParserRuleDao()
+    }
+
+    @Provides
     @Singleton
     fun provideAccountRepository(
         accountDao: com.masum.cipher.core.data.local.dao.AccountDao,
@@ -112,6 +118,7 @@ object DatabaseModule {
         customCategoryDao: com.masum.cipher.core.data.local.dao.CustomCategoryDao,
         accountDao: com.masum.cipher.core.data.local.dao.AccountDao,
         goalDao: com.masum.cipher.core.data.local.dao.GoalDao,
+        customParserRuleDao: com.masum.cipher.core.data.local.dao.CustomParserRuleDao,
         userPreferences: com.masum.cipher.core.data.local.pref.UserPreferences,
         backupCrypto: com.masum.cipher.core.security.BackupCrypto
     ): BackupRepository {
@@ -126,6 +133,7 @@ object DatabaseModule {
             customCategoryDao = customCategoryDao,
             accountDao = accountDao,
             goalDao = goalDao,
+            customParserRuleDao = customParserRuleDao,
             userPreferences = userPreferences,
             backupCrypto = backupCrypto
         )

@@ -289,12 +289,37 @@ fun CategoryMonthlyAverageChart(
             .padding(horizontal = 4.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(
-            text = stringResource(R.string.based_on_months, monthsLabel),
-            style = Typography.labelSmall.copy(fontFamily = Lato, fontSize = 11.sp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 2.dp)
-        )
+        val totalMonthlyAverage = remember(averages) { averages.sumOf { it.monthlyAverage } }
+        Column(modifier = Modifier.padding(horizontal = 2.dp)) {
+            Text(
+                text = stringResource(R.string.monthly_average_total).uppercase(),
+                style = Typography.labelSmall.copy(
+                    fontFamily = Lato,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp,
+                    letterSpacing = 0.8.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+            )
+            Text(
+                text = stringResource(
+                    R.string.per_month_format,
+                    com.masum.cipher.core.util.AppFormatters.formatCompactCurrency(totalMonthlyAverage, currencySymbol = currencySymbol, locale = locale)
+                ),
+                style = Typography.titleLarge.copy(
+                    fontFamily = Lato,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 22.sp,
+                    letterSpacing = (-0.3).sp
+                ),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = stringResource(R.string.based_on_months, monthsLabel),
+                style = Typography.labelSmall.copy(fontFamily = Lato, fontSize = 11.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
         visible.forEach { item ->
             val categoryItem = com.masum.cipher.core.domain.model.CategoryHelper.resolveCategory(item.category, customCategories)

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
+import com.masum.cipher.core.data.local.dao.CustomParserRuleDao
 import com.masum.cipher.core.data.local.entity.TransactionEntity
 import com.masum.cipher.core.data.local.pref.UserPreferences
 import com.masum.cipher.core.data.repository.TransactionRepository
@@ -27,6 +28,9 @@ class SmsReceiver : BroadcastReceiver() {
     @Inject
     lateinit var userPreferences: UserPreferences
 
+    @Inject
+    lateinit var customParserRuleDao: CustomParserRuleDao
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -37,9 +41,15 @@ class SmsReceiver : BroadcastReceiver() {
             scope.launch {
                 try {
                     val settings = userPreferences.settingsFlow.first()
+                    val customRules = customParserRuleDao.getEnabled()
                     for (sms in messages) {
                         val body = sms.displayMessageBody
-                        val parsed = smsParser.parse(body, settings.currencyCode)
+                        val parsed = smsParser.parse(
+                            body,
+                            settings.currencyCode,
+                            customRules = customRules,
+                            source = sms.originatingAddress
+                        )
 
                         if (parsed != null) {
                             repository.insertTransaction(
@@ -48,7 +58,7 @@ class SmsReceiver : BroadcastReceiver() {
                                     merchant = parsed.merchant,
                                     currency = parsed.currency,
                                     timestamp = System.currentTimeMillis(),
-                                    category = "",
+                                    category = parsed.category.orEmpty(),
                                     rawSms = body,
                                     isIncome = parsed.isIncome
                                 )

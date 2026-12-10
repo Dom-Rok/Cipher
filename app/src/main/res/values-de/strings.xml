@@ -99,6 +99,7 @@
     <string name="cat_bills_utilities">Rechnungen &amp; Tarife</string>
     <string name="cat_investment">Investition</string>
     <string name="cat_income">Einkommen</string>
+    <string name="cat_refunds">Rückerstattungen</string>
     <string name="cat_general">Allgemein</string>
 
     <string name="filter_title">Transaktionen filtern</string>
@@ -117,6 +118,7 @@
     <string name="view_hub">Alle anzeigen</string>
     <string name="peak_spending_hours">Spitzen-Ausgabenzeiten</string>
     <string name="monthly_average_by_category">Monatlicher Durchschnitt pro Kategorie</string>
+    <string name="monthly_average_total">Monatsdurchschnitt</string>
     <string name="per_month_format">%1$s/Mon.</string>
     <string name="based_on_months">Basierend auf %1$s Monaten</string>
     <string name="show_all">Alle anzeigen</string>

@@ -16,6 +16,8 @@ import com.masum.cipher.core.data.local.entity.SubscriptionEntity
 import com.masum.cipher.core.data.local.dao.SubscriptionDao
 import com.masum.cipher.core.data.local.dao.AccountDao
 import com.masum.cipher.core.data.local.dao.TransactionSplitDao
+import com.masum.cipher.core.data.local.dao.CustomParserRuleDao
+import com.masum.cipher.core.data.local.entity.CustomParserRuleEntity
 import com.masum.cipher.core.data.local.entity.AccountEntity
 import com.masum.cipher.core.data.local.entity.TransactionSplitEntity
 
@@ -28,9 +30,10 @@ import com.masum.cipher.core.data.local.entity.TransactionSplitEntity
         TransactionSplitEntity::class,
         CustomCategoryEntity::class,
         AccountEntity::class,
-        GoalEntity::class
+        GoalEntity::class,
+        CustomParserRuleEntity::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -42,6 +45,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun customCategoryDao(): CustomCategoryDao
     abstract fun accountDao(): AccountDao
     abstract fun goalDao(): GoalDao
+    abstract fun customParserRuleDao(): CustomParserRuleDao
 
     companion object {
         const val DATABASE_NAME = "cipher_spend_db"
@@ -101,6 +105,12 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_11_12 = object : androidx.room.migration.Migration(11, 12) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_accountId` ON `transactions` (`accountId`)")
+            }
+        }
+
+        val MIGRATION_12_13 = object : androidx.room.migration.Migration(12, 13) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `custom_parser_rules` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `sourceFilter` TEXT NOT NULL, `pattern` TEXT NOT NULL, `direction` TEXT NOT NULL, `currency` TEXT NOT NULL, `isEnabled` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)")
             }
         }
     }

@@ -1,6 +1,8 @@
 package com.masum.cipher.core.sms
 
+import com.masum.cipher.core.data.local.entity.CustomParserRuleEntity
 import com.masum.cipher.core.domain.model.ParsedTransaction
+import com.masum.cipher.core.domain.model.TransactionCategory
 import com.masum.cipher.core.sms.config.TransactionPatterns
 import com.masum.cipher.core.sms.region.GlobalFallbackRules
 import com.masum.cipher.core.sms.region.RegionParserRules
@@ -17,7 +19,37 @@ class TransactionParser @Inject constructor() {
      * notification title such as "Google Pay" or "Tatra banka". The merchant is looked for in the
      * rest of the message first so the app or bank name does not become the merchant.
      */
-    fun parse(message: String, preferredCurrency: String? = null, header: String? = null): ParsedTransaction? {
+    fun parse(
+        message: String,
+        preferredCurrency: String? = null,
+        header: String? = null,
+        customRules: List<CustomParserRuleEntity> = emptyList(),
+        source: String? = null
+    ): ParsedTransaction? {
+        val parsed = parseAmountAndMerchant(message, preferredCurrency, header, customRules, source)
+            ?: return null
+        // A reversed card payment ("Storno transakcie kartou ...") or a refund puts money back:
+        // record it as income in the Refunds category, whichever parser read it.
+        return if (REFUND_REGEX.containsMatchIn(message)) {
+            parsed.copy(isIncome = true, category = TransactionCategory.REFUNDS.name)
+        } else {
+            parsed
+        }
+    }
+
+    private fun parseAmountAndMerchant(
+        message: String,
+        preferredCurrency: String?,
+        header: String?,
+        customRules: List<CustomParserRuleEntity>,
+        source: String?
+    ): ParsedTransaction? {
+        // User-defined rules run first: they exist precisely for messages the built-ins miss
+        // or misread.
+        if (customRules.isNotEmpty()) {
+            CustomRuleParser.parse(message, source ?: header, customRules, preferredCurrency)?.let { return it }
+        }
+
         val cleanMessage = message.replace(MULTI_SPACE_REGEX, " ").trim()
         val cleanHeader = header?.replace(MULTI_SPACE_REGEX, " ")?.trim().orEmpty()
         val body = if (cleanHeader.isNotEmpty() && cleanMessage.length > cleanHeader.length && cleanMessage.startsWith(cleanHeader)) {
@@ -143,6 +175,12 @@ class TransactionParser @Inject constructor() {
 
     companion object {
         private val MULTI_SPACE_REGEX = Regex("\\s+")
+
+        // "Storno transakcie" (SK/CZ card reversal), "refund", "reversal", "vrátenie platby"
+        private val REFUND_REGEX = Regex(
+            "(?<!\\p{L})(?:storno|refund(?:ed)?|reversal|reversed|chargeback|vr[áa]tenie\\s+platby)(?!\\p{L})",
+            RegexOption.IGNORE_CASE
+        )
         private val DECIMAL_COMMA_REGEX = Regex("^\\d{1,3}(?:\\.\\d{3})*,\\d{2}$|^\\d+,\\d{2}$")
         private val GROUPING_SPACE_REGEX = Regex("[ \\u00A0\\u202F]")
         private val exclusionRegexCache =ConcurrentHashMap<RegionParserRules, Regex>()

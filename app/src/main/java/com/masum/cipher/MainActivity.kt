@@ -85,6 +85,8 @@ import com.masum.cipher.ui.privacy.PrivacyPolicyScreen
 import com.masum.cipher.ui.settings.CurrencySelectionScreen
 import com.masum.cipher.ui.settings.SettingsScreen
 import com.masum.cipher.ui.settings.SettingsViewModel
+import com.masum.cipher.ui.settings.parsers.CustomParsersScreen
+import com.masum.cipher.ui.settings.parsers.CustomParsersViewModel
 import com.masum.cipher.ui.settings.rules.SmartRulesScreen
 import com.masum.cipher.ui.settings.rules.SmartRulesViewModel
 import com.masum.cipher.ui.splits.SplitExpensesScreen
@@ -395,6 +397,7 @@ class MainActivity : AppCompatActivity() {
                                     onNavigateToPrivacy = { navController.navigate("privacy_policy") },
                                     onNavigateToManageApps = { navController.navigate("manage_apps") },
                                     onNavigateToSmartRules = { navController.navigate("smart_rules") },
+                                    onNavigateToCustomParsers = { navController.navigate("custom_parsers") },
                                     onNavigateToCategories = { navController.navigate("categories") },
                                     onNavigateToAccounts = { navController.navigate("accounts") },
                                     onNavigateToCurrency = { navController.navigate("currency_selection") },
@@ -512,6 +515,13 @@ class MainActivity : AppCompatActivity() {
                                     viewModel = viewModel,
                                     onNavigateBack = { navController.popBackStack() },
                                     onNavigateToPro = { navController.navigate("cipher_pro") }
+                                )
+                            }
+                            composable("custom_parsers") {
+                                val viewModel: CustomParsersViewModel = hiltViewModel()
+                                CustomParsersScreen(
+                                    viewModel = viewModel,
+                                    onNavigateBack = { navController.popBackStack() }
                                 )
                             }
                             composable("manage_apps") {

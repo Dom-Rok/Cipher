@@ -100,6 +100,7 @@
     <string name="cat_bills_utilities">बिल और उपयोगिताएं</string>
     <string name="cat_investment">निवेश</string>
     <string name="cat_income">आय</string>
+    <string name="cat_refunds">रिफ़ंड</string>
     <string name="cat_general">सामान्य</string>
 
     <string name="filter_title">लेनदेन फ़िल्टर करें</string>
@@ -118,6 +119,7 @@
     <string name="view_hub">हब देखें</string>
     <string name="peak_spending_hours">व्यस्त खर्च समय</string>
     <string name="monthly_average_by_category">श्रेणी के अनुसार मासिक औसत</string>
+    <string name="monthly_average_total">मासिक औसत</string>
     <string name="per_month_format">%1$s/माह</string>
     <string name="based_on_months">%1$s महीनों के आधार पर</string>
     <string name="show_all">सभी देखें</string>

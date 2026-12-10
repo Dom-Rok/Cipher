@@ -100,6 +100,7 @@
     <string name="cat_bills_utilities">Bills &amp; Utilities</string>
     <string name="cat_investment">Investment</string>
     <string name="cat_income">Income</string>
+    <string name="cat_refunds">Refunds</string>
     <string name="cat_general">General</string>
 
     <string name="filter_title">Filter Transactions</string>
@@ -118,6 +119,7 @@
     <string name="view_hub">View Hub</string>
     <string name="peak_spending_hours">Peak Spending Hours</string>
     <string name="monthly_average_by_category">Monthly Average by Category</string>
+    <string name="monthly_average_total">Average per month</string>
     <string name="per_month_format">%1$s/mo</string>
     <string name="based_on_months">Based on %1$s months</string>
     <string name="show_all">Show all</string>
@@ -203,6 +205,31 @@
     <string name="permissions_health_desc">Check if Cipher is working at its best</string>
     <string name="manage_category_rules_title">Manage Category Rules</string>
     <string name="manage_category_rules_desc">View and edit custom merchant categories</string>
+    <string name="custom_parsers_title">Custom Bank Parsers</string>
+    <string name="custom_parsers_desc">Add your own regex for banks Cipher does not recognise</string>
+    <string name="custom_parsers_intro">Write a regular expression with named groups: (?&lt;amount&gt;…) is required; (?&lt;merchant&gt;…), (?&lt;account&gt;…) and (?&lt;type&gt;…) are optional. Custom rules run before the built-in parsers.</string>
+    <string name="custom_parsers_empty">No custom parsers yet. Tap + to add one.</string>
+    <string name="custom_parser_add">Add parser</string>
+    <string name="custom_parser_add_preset">Add %1$s preset</string>
+    <string name="custom_parser_edit">Edit parser</string>
+    <string name="custom_parser_delete">Delete parser</string>
+    <string name="custom_parser_deleted">Parser deleted</string>
+    <string name="custom_parser_undo">UNDO</string>
+    <string name="custom_parser_name">Bank name</string>
+    <string name="custom_parser_source">Sender / app filter (regex, optional)</string>
+    <string name="custom_parser_source_hint">Matches the SMS sender or notification app. Blank = any.</string>
+    <string name="custom_parser_pattern">Message regex</string>
+    <string name="custom_parser_pattern_hint">e.g. paid (?&lt;amount&gt;[\d.,]+) at (?&lt;merchant&gt;.+?) card (?&lt;account&gt;\d{4})</string>
+    <string name="custom_parser_dir_auto">Auto</string>
+    <string name="custom_parser_dir_expense">Expense</string>
+    <string name="custom_parser_dir_income">Income</string>
+    <string name="custom_parser_currency">Currency (optional)</string>
+    <string name="custom_parser_currency_hint">Blank = your currency (%1$s)</string>
+    <string name="custom_parser_sample">Paste a sample message to test</string>
+    <string name="custom_parser_preview_match">Match: %1$s %2$s · %3$s · %4$s</string>
+    <string name="custom_parser_preview_none">No match with this sample.</string>
+    <string name="custom_parser_save">Save</string>
+    <string name="custom_parser_cancel">Cancel</string>
     <string name="notify_transactions_title">Transaction Alerts</string>
     <string name="notify_transactions_desc">Interactive alerts with Quick Note &amp; Categorize</string>
     <string name="notify_budget_title">Budget Alerts</string>

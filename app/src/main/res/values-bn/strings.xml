@@ -100,6 +100,7 @@
     <string name="cat_bills_utilities">বিল ও ইউটিলিটি</string>
     <string name="cat_investment">বিনিয়োগ</string>
     <string name="cat_income">আয়</string>
+    <string name="cat_refunds">রিফান্ড</string>
     <string name="cat_general">সাধারণ</string>
 
     <string name="filter_title">লেনদেন ফিল্টার করুন</string>
@@ -118,6 +119,7 @@
     <string name="view_hub">হাব দেখুন</string>
     <string name="peak_spending_hours">সর্বোচ্চ খরচের সময়</string>
     <string name="monthly_average_by_category">ক্যাটাগরি অনুযায়ী মাসিক গড়</string>
+    <string name="monthly_average_total">মাসিক গড়</string>
     <string name="per_month_format">%1$s/মাস</string>
     <string name="based_on_months">%1$s মাসের ভিত্তিতে</string>
     <string name="show_all">সব দেখুন</string>

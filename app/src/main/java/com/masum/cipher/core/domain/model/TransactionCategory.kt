@@ -11,6 +11,7 @@ import compose.icons.lucideicons.ReceiptText
 import compose.icons.lucideicons.Shapes
 import compose.icons.lucideicons.ShoppingBag
 import compose.icons.lucideicons.TrendingUp
+import compose.icons.lucideicons.Undo2
 import compose.icons.lucideicons.UtensilsCrossed
 
 enum class TransactionCategory(
@@ -27,6 +28,7 @@ enum class TransactionCategory(
     BILLS("Bills & Utilities", LucideIcons.ReceiptText, Color(0xFFFFCA28), com.masum.cipher.R.string.cat_bills_utilities),
     INVESTMENT("Investment", LucideIcons.TrendingUp, Color(0xFF5C6BC0), com.masum.cipher.R.string.cat_investment),
     INCOME("Income", LucideIcons.HandCoins, Color(0xFF66BB6A), com.masum.cipher.R.string.cat_income),
+    REFUNDS("Refunds", LucideIcons.Undo2, Color(0xFF26C6DA), com.masum.cipher.R.string.cat_refunds),
     OTHERS("General", LucideIcons.Shapes, Color(0xFF78909C), com.masum.cipher.R.string.cat_general);
 
     companion object {

@@ -99,6 +99,7 @@
     <string name="cat_bills_utilities">光熱費・通信費</string>
     <string name="cat_investment">投資</string>
     <string name="cat_income">収入</string>
+    <string name="cat_refunds">返金</string>
     <string name="cat_general">一般</string>
 
     <string name="filter_title">取引を絞り込む</string>
@@ -117,6 +118,7 @@
     <string name="view_hub">すべて見る</string>
     <string name="peak_spending_hours">支出が多い時間帯</string>
     <string name="monthly_average_by_category">カテゴリ別の月平均</string>
+    <string name="monthly_average_total">月平均</string>
     <string name="per_month_format">%1$s/月</string>
     <string name="based_on_months">%1$sか月分の平均</string>
     <string name="show_all">すべて表示</string>

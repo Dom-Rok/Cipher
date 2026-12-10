@@ -100,6 +100,7 @@
     <string name="cat_bills_utilities">Facturas y servicios</string>
     <string name="cat_investment">Inversiones</string>
     <string name="cat_income">Ingresos</string>
+    <string name="cat_refunds">Reembolsos</string>
     <string name="cat_general">General</string>
 
     <string name="filter_title">Filtrar transacciones</string>
@@ -118,6 +119,7 @@
     <string name="view_hub">Ver centro</string>
     <string name="peak_spending_hours">Horas pico de gasto</string>
     <string name="monthly_average_by_category">Promedio mensual por categoría</string>
+    <string name="monthly_average_total">Promedio mensual</string>
     <string name="per_month_format">%1$s/mes</string>
     <string name="based_on_months">Basado en %1$s meses</string>
     <string name="show_all">Ver todo</string>
