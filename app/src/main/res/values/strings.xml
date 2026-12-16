@@ -866,4 +866,27 @@
     <string name="habits_insight_outliers">%1$d purchases were much larger than usual</string>
     <string name="habits_entry_title">Spending habits</string>
     <string name="habits_entry_subtitle">See how you spend per category or merchant</string>
+    <string name="analytics_forecast_title">Month-end forecast</string>
+    <string name="analytics_forecast_of_budget">On pace for %1$d%% of your budget</string>
+    <string name="analytics_forecast_vs_last_month">On pace for %1$d%% of last month\'s spending</string>
+    <string name="analytics_forecast_spent_so_far">Spent so far</string>
+    <string name="analytics_forecast_daily_pace">Daily pace</string>
+    <string name="analytics_forecast_upcoming">Recurring still due</string>
+    <string name="analytics_forecast_days_left">Days left</string>
+    <string name="analytics_savings_title">Savings rate</string>
+    <string name="analytics_savings_subtitle">of income kept</string>
+    <string name="analytics_savings_no_income">No income recorded in this period</string>
+    <string name="analytics_savings_average">Average of recent months: %1$d%%</string>
+    <string name="analytics_income">Income</string>
+    <string name="analytics_spent">Spent</string>
+    <string name="analytics_kept">Kept</string>
+    <string name="analytics_moved_to_savings">Moved to savings</string>
+    <string name="analytics_months_title">Month by month</string>
+    <string name="analytics_net">Net</string>
+    <string name="analytics_yoy_title">%1$d so far vs. same time last year</string>
+    <string name="analytics_fixed_title">Fixed vs. variable</string>
+    <string name="analytics_fixed">Fixed</string>
+    <string name="analytics_variable">Variable</string>
+    <string name="analytics_fixed_hint">Fixed covers bills, rent and recurring payments. Variable is what you can cut back on.</string>
+    <string name="analytics_no_data">Not enough data yet</string>
 </resources>

@@ -125,6 +125,9 @@ class GetInsightsUseCase @Inject constructor(
             }
             
             val allSubscriptions = (manualDomainSubscriptions + filteredAutoDetected).sortedBy { it.nextExpectedDate }
+            val recurringPayments = manualDomainSubscriptions + subscriptionDetector.detect(allTx).filter {
+                !manualMerchants.contains(it.merchant.uppercase()) && !ignoredUpper.contains(it.merchant.uppercase())
+            }
 
             val (expenseFlow, incomeFlow, netFlow) = calculateFinancialFlowHistory(transactions)
 
@@ -160,6 +163,7 @@ class GetInsightsUseCase @Inject constructor(
                 monthsInRange = monthsInRange,
                 customCategories = customCategories,
                 detectedSubscriptions = allSubscriptions,
+                recurringPayments = recurringPayments,
                 allTransactions = allTx,
                 topMerchants = calculateTopMerchants(transactions),
                 monthlySummary = calculateMonthlySummary(transactions),

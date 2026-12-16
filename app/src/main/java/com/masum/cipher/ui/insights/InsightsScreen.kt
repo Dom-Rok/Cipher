@@ -321,6 +321,26 @@ fun InsightsScreen(
                                 )
                             }
 
+                            state.cashFlow.forecast?.let { forecast ->
+                                item {
+                                    SectionLabel(stringResource(R.string.analytics_forecast_title))
+                                    MonthForecastCard(
+                                        forecast = forecast,
+                                        budget = if (settings?.isDynamicBudgetEnabled == true) monthlyBudget + forecast.incomeSoFar else monthlyBudget,
+                                        currencySymbol = state.currencySymbol
+                                    )
+                                }
+                            }
+
+                            item {
+                                SectionLabel(stringResource(R.string.analytics_savings_title))
+                                SavingsRateCard(
+                                    totals = state.cashFlow.selectedRange,
+                                    averageRate = state.cashFlow.averageSavingsRate,
+                                    currencySymbol = state.currencySymbol
+                                )
+                            }
+
                             item {
                                 SectionLabel(stringResource(R.string.cash_flow_trend).uppercase())
                                 SpendingTrendChart(
@@ -329,6 +349,23 @@ fun InsightsScreen(
                                     netFlowPoints = state.netFlowTrendHistory,
                                     currencySymbol = state.currencySymbol,
                                     isHapticsEnabled = isHapticsEnabled
+                                )
+                            }
+
+                            item {
+                                SectionLabel(stringResource(R.string.analytics_months_title))
+                                MonthlyComparisonCard(
+                                    months = state.cashFlow.months,
+                                    yearOverYear = state.cashFlow.yearOverYear,
+                                    currencySymbol = state.currencySymbol
+                                )
+                            }
+
+                            item {
+                                SectionLabel(stringResource(R.string.analytics_fixed_title))
+                                FixedVsVariableCard(
+                                    data = state.cashFlow.fixedVsVariable,
+                                    currencySymbol = state.currencySymbol
                                 )
                             }
                         }

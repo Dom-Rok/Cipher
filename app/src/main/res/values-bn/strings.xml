@@ -813,4 +813,27 @@
     <string name="habits_insight_outliers">%1$d টি কেনাকাটা স্বাভাবিকের চেয়ে অনেক বড় ছিল</string>
     <string name="habits_entry_title">খরচের অভ্যাস</string>
     <string name="habits_entry_subtitle">বিভাগ বা বিক্রেতা অনুযায়ী আপনি কীভাবে খরচ করেন দেখুন</string>
+    <string name="analytics_forecast_title">মাস শেষের পূর্বাভাস</string>
+    <string name="analytics_forecast_of_budget">আপনি বাজেটের %1$d%% এর দিকে যাচ্ছেন</string>
+    <string name="analytics_forecast_vs_last_month">আপনি গত মাসের খরচের %1$d%% এর দিকে যাচ্ছেন</string>
+    <string name="analytics_forecast_spent_so_far">এ পর্যন্ত খরচ</string>
+    <string name="analytics_forecast_daily_pace">দৈনিক গতি</string>
+    <string name="analytics_forecast_upcoming">বাকি পুনরাবৃত্ত পেমেন্ট</string>
+    <string name="analytics_forecast_days_left">বাকি দিন</string>
+    <string name="analytics_savings_title">সঞ্চয়ের হার</string>
+    <string name="analytics_savings_subtitle">আয়ের মধ্যে রাখা</string>
+    <string name="analytics_savings_no_income">এই সময়ে কোনো আয় নেই</string>
+    <string name="analytics_savings_average">সাম্প্রতিক মাসগুলোর গড়: %1$d%%</string>
+    <string name="analytics_income">আয়</string>
+    <string name="analytics_spent">খরচ</string>
+    <string name="analytics_kept">রাখা</string>
+    <string name="analytics_moved_to_savings">সঞ্চয়ে পাঠানো</string>
+    <string name="analytics_months_title">মাস অনুযায়ী</string>
+    <string name="analytics_net">নিট</string>
+    <string name="analytics_yoy_title">%1$d এ পর্যন্ত বনাম গত বছরের একই সময়</string>
+    <string name="analytics_fixed_title">স্থির বনাম পরিবর্তনশীল</string>
+    <string name="analytics_fixed">স্থির</string>
+    <string name="analytics_variable">পরিবর্তনশীল</string>
+    <string name="analytics_fixed_hint">স্থির মানে বিল, ভাড়া ও পুনরাবৃত্ত পেমেন্ট। পরিবর্তনশীল হলো যা আপনি কমাতে পারেন।</string>
+    <string name="analytics_no_data">এখনো যথেষ্ট ডেটা নেই</string>
 </resources>

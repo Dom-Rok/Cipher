@@ -813,4 +813,27 @@
     <string name="habits_insight_outliers">通常よりかなり大きな購入が%1$d件ありました</string>
     <string name="habits_entry_title">支出の傾向</string>
     <string name="habits_entry_subtitle">カテゴリや店舗ごとの支出の仕方を確認</string>
+    <string name="analytics_forecast_title">月末予測</string>
+    <string name="analytics_forecast_of_budget">予算の%1$d%%に達するペースです</string>
+    <string name="analytics_forecast_vs_last_month">先月の支出の%1$d%%に達するペースです</string>
+    <string name="analytics_forecast_spent_so_far">これまでの支出</string>
+    <string name="analytics_forecast_daily_pace">1日のペース</string>
+    <string name="analytics_forecast_upcoming">今月の残りの定期支払い</string>
+    <string name="analytics_forecast_days_left">残り日数</string>
+    <string name="analytics_savings_title">貯蓄率</string>
+    <string name="analytics_savings_subtitle">収入のうち残った割合</string>
+    <string name="analytics_savings_no_income">この期間の収入はありません</string>
+    <string name="analytics_savings_average">最近の月の平均: %1$d%%</string>
+    <string name="analytics_income">収入</string>
+    <string name="analytics_spent">支出</string>
+    <string name="analytics_kept">残った額</string>
+    <string name="analytics_moved_to_savings">貯蓄へ移動</string>
+    <string name="analytics_months_title">月別</string>
+    <string name="analytics_net">純額</string>
+    <string name="analytics_yoy_title">%1$d年 これまで vs 前年同期</string>
+    <string name="analytics_fixed_title">固定費と変動費</string>
+    <string name="analytics_fixed">固定費</string>
+    <string name="analytics_variable">変動費</string>
+    <string name="analytics_fixed_hint">固定費は請求書、家賃、定期支払いです。変動費は減らせる支出です。</string>
+    <string name="analytics_no_data">まだデータが足りません</string>
 </resources>

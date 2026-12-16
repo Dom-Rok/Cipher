@@ -812,4 +812,27 @@
     <string name="habits_insight_outliers">%1$d compras fueron mucho más grandes de lo habitual</string>
     <string name="habits_entry_title">Hábitos de gasto</string>
     <string name="habits_entry_subtitle">Mira cómo gastas por categoría o comercio</string>
+    <string name="analytics_forecast_title">Previsión de fin de mes</string>
+    <string name="analytics_forecast_of_budget">Vas camino del %1$d%% de tu presupuesto</string>
+    <string name="analytics_forecast_vs_last_month">Vas camino del %1$d%% del gasto del mes pasado</string>
+    <string name="analytics_forecast_spent_so_far">Gastado hasta ahora</string>
+    <string name="analytics_forecast_daily_pace">Ritmo diario</string>
+    <string name="analytics_forecast_upcoming">Recurrentes pendientes</string>
+    <string name="analytics_forecast_days_left">Días restantes</string>
+    <string name="analytics_savings_title">Tasa de ahorro</string>
+    <string name="analytics_savings_subtitle">de los ingresos conservado</string>
+    <string name="analytics_savings_no_income">No hay ingresos en este periodo</string>
+    <string name="analytics_savings_average">Media de los últimos meses: %1$d%%</string>
+    <string name="analytics_income">Ingresos</string>
+    <string name="analytics_spent">Gastado</string>
+    <string name="analytics_kept">Conservado</string>
+    <string name="analytics_moved_to_savings">Pasado a ahorro</string>
+    <string name="analytics_months_title">Mes a mes</string>
+    <string name="analytics_net">Neto</string>
+    <string name="analytics_yoy_title">%1$d hasta ahora vs. mismo periodo del año pasado</string>
+    <string name="analytics_fixed_title">Fijo vs. variable</string>
+    <string name="analytics_fixed">Fijo</string>
+    <string name="analytics_variable">Variable</string>
+    <string name="analytics_fixed_hint">Lo fijo incluye facturas, alquiler y pagos recurrentes. Lo variable es donde puedes recortar.</string>
+    <string name="analytics_no_data">Aún no hay suficientes datos</string>
 </resources>

@@ -638,5 +638,50 @@ class TransactionParserTest {
         val result = parser.parse("Payment of 100.00 XYZ at some merchant", preferredCurrency = "XYZ")
         assertNotNull(result)
         assertEquals(100.0, result!!.amount, 0.001)
+        assertEquals("XYZ", result.currency)
+    }
+
+    // ─── CURRENCY ─────────────────────────────────────────────────────────────
+
+    @Test
+    fun `message without a currency uses the default currency`() {
+        val result = parser.parse("Payment of 100.00 at some merchant", preferredCurrency = "JPY")
+        assertNotNull(result)
+        assertEquals("JPY", result!!.currency)
+    }
+
+    @Test
+    fun `regional rules use the default currency when the message names none`() {
+        // Parsed by the India rules further down the chain for an unmapped currency.
+        val result = parser.parse("500.00 debited from a/c XX1234 at ZOMATO.", preferredCurrency = "JPY")
+        assertNotNull(result)
+        assertEquals(500.0, result!!.amount, 0.001)
+        assertEquals("JPY", result.currency)
+    }
+
+    @Test
+    fun `currency code in the message wins over the default currency`() {
+        val result = parser.parse("EUR 25.00 spent at Cafe Roma with card ending 1234", preferredCurrency = "USD")
+        assertNotNull(result)
+        assertEquals("EUR", result!!.currency)
+    }
+
+    @Test
+    fun `rupee prefix in the message wins over the default currency`() {
+        val result = parser.parse("Rs.500.00 debited from a/c XX1234 at ZOMATO.", preferredCurrency = "JPY")
+        assertNotNull(result)
+        assertEquals("INR", result!!.currency)
+    }
+
+    @Test
+    fun `masked account digits are not read as a currency`() {
+        val result = parser.parse("500.00 debited from A/C XXX1234 at ZOMATO.", preferredCurrency = "INR")
+        assertNotNull(result)
+        assertEquals("INR", result!!.currency)
+    }
+
+    @Test
+    fun `payment reminder is not a transaction`() {
+        assertNull(parser.parse("Payment of 50.00 EUR is due on 5 Jan", preferredCurrency = "XYZ"))
     }
 }

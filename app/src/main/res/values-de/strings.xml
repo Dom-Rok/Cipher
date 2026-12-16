@@ -813,4 +813,27 @@
     <string name="habits_insight_outliers">%1$d Käufe waren deutlich größer als üblich</string>
     <string name="habits_entry_title">Ausgabengewohnheiten</string>
     <string name="habits_entry_subtitle">Sieh, wie du pro Kategorie oder Händler ausgibst</string>
+    <string name="analytics_forecast_title">Prognose zum Monatsende</string>
+    <string name="analytics_forecast_of_budget">Auf Kurs für %1$d%% deines Budgets</string>
+    <string name="analytics_forecast_vs_last_month">Auf Kurs für %1$d%% der Ausgaben im Vormonat</string>
+    <string name="analytics_forecast_spent_so_far">Bisher ausgegeben</string>
+    <string name="analytics_forecast_daily_pace">Tagestempo</string>
+    <string name="analytics_forecast_upcoming">Noch fällige Abos</string>
+    <string name="analytics_forecast_days_left">Verbleibende Tage</string>
+    <string name="analytics_savings_title">Sparquote</string>
+    <string name="analytics_savings_subtitle">des Einkommens behalten</string>
+    <string name="analytics_savings_no_income">Kein Einkommen in diesem Zeitraum</string>
+    <string name="analytics_savings_average">Durchschnitt der letzten Monate: %1$d%%</string>
+    <string name="analytics_income">Einkommen</string>
+    <string name="analytics_spent">Ausgegeben</string>
+    <string name="analytics_kept">Behalten</string>
+    <string name="analytics_moved_to_savings">Aufs Sparkonto</string>
+    <string name="analytics_months_title">Monat für Monat</string>
+    <string name="analytics_net">Netto</string>
+    <string name="analytics_yoy_title">%1$d bisher vs. gleicher Zeitraum im Vorjahr</string>
+    <string name="analytics_fixed_title">Fix vs. variabel</string>
+    <string name="analytics_fixed">Fix</string>
+    <string name="analytics_variable">Variabel</string>
+    <string name="analytics_fixed_hint">Fix sind Rechnungen, Miete und wiederkehrende Zahlungen. Variabel ist, wo du sparen kannst.</string>
+    <string name="analytics_no_data">Noch nicht genug Daten</string>
 </resources>

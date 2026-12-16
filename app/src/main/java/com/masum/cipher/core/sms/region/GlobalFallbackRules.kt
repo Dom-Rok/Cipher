@@ -15,7 +15,9 @@ object GlobalFallbackRules : RegionParserRules {
 
     override val exclusionKeywords: List<String> = listOf(
         "otp", "verification code", "security code", "passcode", "helpline", "toll-free", "promo", "discount",
-        "reward points", "pre-approved", "credit limit", "claim", "free trial", "expire", "package"
+        "reward points", "pre-approved", "credit limit", "claim", "free trial", "expire", "package",
+        // Bill reminders ("Payment of $50.00 is due on 5 Jan") are not transactions.
+        "is due", "due on", "due date", "reminder"
     )
 
     override val evidencePatterns: List<Pattern> = listOf(
@@ -26,6 +28,7 @@ object GlobalFallbackRules : RegionParserRules {
         Pattern.compile("(?i)charged at"),
         Pattern.compile("(?i)sent to"),
         Pattern.compile("(?i)payment to"),
+        Pattern.compile("(?i)\\bpayment of\\b"),
         Pattern.compile("(?i)received from")
     )
 

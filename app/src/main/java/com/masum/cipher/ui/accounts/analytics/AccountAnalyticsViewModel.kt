@@ -182,8 +182,9 @@ class AccountAnalyticsViewModel @Inject constructor(
         val periodStartTs = if (period == AccountAnalyticsPeriod.ALL) 0L else now - periodDurationMs
         val periodTxs = transactions.filter { it.timestamp >= periodStartTs }
 
-        val inflow = periodTxs.filter { it.isIncome && !it.category.equals("TRANSFER", ignoreCase = true) }.sumOf { it.amount }
-        val outflow = periodTxs.filter { !it.isIncome && !it.category.equals("TRANSFER", ignoreCase = true) }.sumOf { it.amount }
+        // Transfers move money in and out of this account, so they count as its inflow and outflow.
+        val inflow = periodTxs.filter { it.isIncome }.sumOf { it.amount }
+        val outflow = periodTxs.filter { !it.isIncome }.sumOf { it.amount }
         val net = inflow - outflow
 
         val (expensePts, incomePts, netPts) = calculateTrendPoints(periodTxs, period, now)
@@ -243,7 +244,6 @@ class AccountAnalyticsViewModel @Inject constructor(
         val dailyIncomes = mutableMapOf<Long, Double>()
 
         transactions.forEach { tx ->
-            if (tx.category.equals("TRANSFER", ignoreCase = true)) return@forEach
             val txCal = Calendar.getInstance().apply {
                 timeInMillis = tx.timestamp
                 set(Calendar.HOUR_OF_DAY, 0)
@@ -331,8 +331,7 @@ class AccountAnalyticsViewModel @Inject constructor(
         now: Long,
         periodDurationMs: Long
     ): SpendingVelocityData {
-        val expenses = periodTxs.filter { !it.isIncome && !it.category.equals("TRANSFER", ignoreCase = true) }
-        val largestOutflow = expenses.maxOfOrNull { it.amount } ?: 0.0
+        val largestOutflow = periodTxs.filter { !it.isIncome }.maxOfOrNull { it.amount } ?: 0.0
 
         val daysCount = when (period) {
             AccountAnalyticsPeriod.DAYS_7 -> 7
@@ -352,7 +351,7 @@ class AccountAnalyticsViewModel @Inject constructor(
             val prevStart = now - (periodDurationMs * 2)
             val prevEnd = now - periodDurationMs
             val prevExpenses = allTransactions.filter {
-                !it.isIncome && !it.category.equals("TRANSFER", ignoreCase = true) && it.timestamp in prevStart until prevEnd
+                !it.isIncome && it.timestamp in prevStart until prevEnd
             }.sumOf { it.amount }
             val prevDaily = prevExpenses / daysCount
             if (prevDaily > 0.0) {

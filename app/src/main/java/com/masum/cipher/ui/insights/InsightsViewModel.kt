@@ -18,6 +18,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -157,13 +158,25 @@ class InsightsViewModel @Inject constructor(
                 val netWorth = accounts.sumOf { it.currentBalance }
                 val liquid = accounts.filter { it.type != com.masum.cipher.core.domain.model.AccountType.CREDIT_CARD }.sumOf { it.currentBalance }
                 val debt = accounts.filter { it.type == com.masum.cipher.core.domain.model.AccountType.CREDIT_CARD && it.currentBalance < 0 }.sumOf { kotlin.math.abs(it.currentBalance) }
+                val savingsAccountIds = accounts
+                    .filter { it.type == com.masum.cipher.core.domain.model.AccountType.SAVINGS || it.type == com.masum.cipher.core.domain.model.AccountType.INVESTMENT }
+                    .map { it.id }
+                    .toSet()
                 state.copy(
                     accounts = accounts,
                     totalNetWorth = netWorth,
                     totalLiquidBalance = liquid,
-                    totalDebt = debt
+                    totalDebt = debt,
+                    cashFlow = com.masum.cipher.core.domain.analytics.CashFlowCalculator.compute(
+                        transactions = state.allTransactions,
+                        rangeStart = state.selectedTimeRange.startTime,
+                        rangeEnd = state.selectedTimeRange.endTime,
+                        recurring = state.recurringPayments,
+                        savingsAccountIds = savingsAccountIds
+                    )
                 )
-            }.combine(_draftTransaction) { state, draft ->
+            }.flowOn(kotlinx.coroutines.Dispatchers.Default)
+            .combine(_draftTransaction) { state, draft ->
                 state.copy(draftTransaction = draft)
             }.combine(_promptCategoryRuleFor) { state, prompt ->
                 state.copy(promptCategoryRuleFor = prompt)

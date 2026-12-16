@@ -812,4 +812,27 @@
     <string name="habits_insight_outliers">%1$d zakupów było znacznie większych niż zwykle</string>
     <string name="habits_entry_title">Nawyki wydatkowe</string>
     <string name="habits_entry_subtitle">Zobacz, jak wydajesz w kategoriach i u sprzedawców</string>
+    <string name="analytics_forecast_title">Prognoza na koniec miesiąca</string>
+    <string name="analytics_forecast_of_budget">Zmierzasz do %1$d%% budżetu</string>
+    <string name="analytics_forecast_vs_last_month">Zmierzasz do %1$d%% wydatków z zeszłego miesiąca</string>
+    <string name="analytics_forecast_spent_so_far">Wydano do tej pory</string>
+    <string name="analytics_forecast_daily_pace">Dzienne tempo</string>
+    <string name="analytics_forecast_upcoming">Płatności cykliczne do zapłaty</string>
+    <string name="analytics_forecast_days_left">Pozostałe dni</string>
+    <string name="analytics_savings_title">Stopa oszczędności</string>
+    <string name="analytics_savings_subtitle">dochodu zostało</string>
+    <string name="analytics_savings_no_income">Brak dochodu w tym okresie</string>
+    <string name="analytics_savings_average">Średnia z ostatnich miesięcy: %1$d%%</string>
+    <string name="analytics_income">Dochód</string>
+    <string name="analytics_spent">Wydano</string>
+    <string name="analytics_kept">Zostało</string>
+    <string name="analytics_moved_to_savings">Przelano na oszczędności</string>
+    <string name="analytics_months_title">Miesiąc po miesiącu</string>
+    <string name="analytics_net">Netto</string>
+    <string name="analytics_yoy_title">%1$d do tej pory vs. ten sam okres rok temu</string>
+    <string name="analytics_fixed_title">Stałe vs. zmienne</string>
+    <string name="analytics_fixed">Stałe</string>
+    <string name="analytics_variable">Zmienne</string>
+    <string name="analytics_fixed_hint">Stałe to rachunki, czynsz i płatności cykliczne. Zmienne to wydatki, które możesz ograniczyć.</string>
+    <string name="analytics_no_data">Za mało danych</string>
 </resources>

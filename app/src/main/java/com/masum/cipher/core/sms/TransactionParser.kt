@@ -91,11 +91,7 @@ class TransactionParser @Inject constructor() {
         return ParsedTransaction(
             amount = amount,
             merchant = sanitizeMerchant(merchant ?: "Miscellaneous"),
-            currency = if (rules == GlobalFallbackRules) {
-                resolveFallbackCurrency(message, preferredCurrency) ?: rules.defaultCurrency
-            } else {
-                rules.defaultCurrency
-            },
+            currency = resolveCurrency(message, preferredCurrency) ?: rules.defaultCurrency,
             isIncome = isIncome,
             accountLast4 = accountLast4
         )
@@ -103,8 +99,17 @@ class TransactionParser @Inject constructor() {
 
     // Global rules have no currency of their own: use the symbol in the message, preferring the
     // user's currency when the symbol is shared (e.g. ¥ for JPY/CNY), else the user's currency.
-    private fun resolveFallbackCurrency(message: String, preferredCurrency: String?): String? {
+    /**
+     * The currency named in the message (an ISO code or "Rs" next to a number, or a currency
+     * symbol), otherwise the user's default currency. Null only when neither is known.
+     */
+    private fun resolveCurrency(message: String, preferredCurrency: String?): String? {
         val preferred = preferredCurrency?.uppercase()?.takeIf { it.isNotBlank() }
+        CURRENCY_CODE_REGEX.findAll(message).forEach { match ->
+            val code = match.groupValues[1].ifEmpty { match.groupValues[2] }
+            if (code in ISO_CURRENCY_CODES) return code
+        }
+        if (RUPEE_PREFIX_REGEX.containsMatchIn(message)) return "INR"
         val symbol = message.firstOrNull { it in SYMBOL_CURRENCIES } ?: return preferred
         val candidates = SYMBOL_CURRENCIES.getValue(symbol)
         return if (preferred != null && preferred in candidates) preferred else candidates.first()
@@ -184,6 +189,20 @@ class TransactionParser @Inject constructor() {
         private val DECIMAL_COMMA_REGEX = Regex("^\\d{1,3}(?:\\.\\d{3})*,\\d{2}$|^\\d+,\\d{2}$")
         private val GROUPING_SPACE_REGEX = Regex("[ \\u00A0\\u202F]")
         private val exclusionRegexCache =ConcurrentHashMap<RegionParserRules, Regex>()
+        /** A three-letter upper-case code right before or after a number: "EUR 23.70", "100.00 USD". */
+        private val CURRENCY_CODE_REGEX =
+            Regex("(?<![A-Za-z])([A-Z]{3})\\.?\\s?(?=\\d)|(?<=\\d)\\s?([A-Z]{3})(?![A-Za-z])")
+
+        /** "Rs 500", "Rs.500", "rs. 500". */
+        private val RUPEE_PREFIX_REGEX = Regex("(?i)(?<![A-Za-z])rs\\.?\\s?(?=\\d)")
+
+        /** Real currencies only: drops XXX, XTS, metals and other codes without minor units, so a
+         *  masked account like "XXX1234" is not read as a currency. */
+        private val ISO_CURRENCY_CODES: Set<String> = java.util.Currency.getAvailableCurrencies()
+            .filter { it.defaultFractionDigits >= 0 }
+            .map { it.currencyCode }
+            .toSet()
+
         private val SYMBOL_CURRENCIES = mapOf(
             '$' to listOf("USD", "CAD", "AUD", "SGD", "NZD", "HKD", "MXN"),
             '€' to listOf("EUR"),

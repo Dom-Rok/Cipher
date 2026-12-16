@@ -70,6 +70,9 @@ class InsightsContract {
         val monthsInRange: Double = 1.0,
         val customCategories: List<com.masum.cipher.core.data.local.entity.CustomCategoryEntity> = emptyList(),
         val detectedSubscriptions: List<SubscriptionDetector.Subscription> = emptyList(),
+        /** Manual and auto-detected recurring payments over all history (not just the selected range). */
+        val recurringPayments: List<SubscriptionDetector.Subscription> = emptyList(),
+        val cashFlow: com.masum.cipher.core.domain.analytics.CashFlowInsights = com.masum.cipher.core.domain.analytics.CashFlowInsights(),
         val allTransactions: List<TransactionEntity> = emptyList(),
         val selectedDayTimestamp: Long? = null,
         val topMerchants: List<MerchantData> = emptyList(),

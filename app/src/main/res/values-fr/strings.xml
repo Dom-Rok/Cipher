@@ -813,4 +813,27 @@
     <string name="habits_insight_outliers">%1$d achats étaient bien plus élevés que d\'habitude</string>
     <string name="habits_entry_title">Habitudes de dépenses</string>
     <string name="habits_entry_subtitle">Voyez comment vous dépensez par catégorie ou commerçant</string>
+    <string name="analytics_forecast_title">Prévision de fin de mois</string>
+    <string name="analytics_forecast_of_budget">En route pour %1$d%% de votre budget</string>
+    <string name="analytics_forecast_vs_last_month">En route pour %1$d%% des dépenses du mois dernier</string>
+    <string name="analytics_forecast_spent_so_far">Dépensé jusqu\'ici</string>
+    <string name="analytics_forecast_daily_pace">Rythme quotidien</string>
+    <string name="analytics_forecast_upcoming">Récurrents à venir</string>
+    <string name="analytics_forecast_days_left">Jours restants</string>
+    <string name="analytics_savings_title">Taux d\'épargne</string>
+    <string name="analytics_savings_subtitle">des revenus conservés</string>
+    <string name="analytics_savings_no_income">Aucun revenu sur cette période</string>
+    <string name="analytics_savings_average">Moyenne des derniers mois : %1$d%%</string>
+    <string name="analytics_income">Revenus</string>
+    <string name="analytics_spent">Dépensé</string>
+    <string name="analytics_kept">Conservé</string>
+    <string name="analytics_moved_to_savings">Versé en épargne</string>
+    <string name="analytics_months_title">Mois par mois</string>
+    <string name="analytics_net">Net</string>
+    <string name="analytics_yoy_title">%1$d à ce jour vs. même période l\'an dernier</string>
+    <string name="analytics_fixed_title">Fixe vs. variable</string>
+    <string name="analytics_fixed">Fixe</string>
+    <string name="analytics_variable">Variable</string>
+    <string name="analytics_fixed_hint">Le fixe regroupe factures, loyer et paiements récurrents. Le variable est ce que vous pouvez réduire.</string>
+    <string name="analytics_no_data">Pas encore assez de données</string>
 </resources>
